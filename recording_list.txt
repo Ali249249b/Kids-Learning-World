@@ -1,0 +1,173 @@
+﻿ریکارڈنگ کی فہرست
+ہر لائن کا جملہ ریکارڈ کریں اور فائل کا نام بائیں طرف والا رکھیں (مثلاً ur_001.m4a)۔
+فائلیں mp3 ، m4a یا wav ہو سکتی ہیں۔
+
+== English Alphabet ==
+en_001  ←  A for Apple
+ur_001  ←  A سے Apple - سیب
+en_002  ←  B for Ball
+ur_002  ←  B سے Ball - گیند
+en_003  ←  C for Cat
+ur_003  ←  C سے Cat - بلی
+en_004  ←  D for Dog
+ur_004  ←  D سے Dog - کتا
+en_005  ←  E for Egg
+ur_005  ←  E سے Egg - انڈا
+en_006  ←  F for Fish
+ur_006  ←  F سے Fish - مچھلی
+en_007  ←  G for Grapes
+ur_007  ←  G سے Grapes - انگور
+en_008  ←  H for House
+ur_008  ←  H سے House - گھر
+en_009  ←  I for Ice cream
+ur_009  ←  I سے Ice cream - آئس کریم
+en_010  ←  J for Juice
+ur_010  ←  J سے Juice - جوس
+en_011  ←  K for Kite
+ur_011  ←  K سے Kite - پتنگ
+en_012  ←  L for Lion
+ur_012  ←  L سے Lion - شیر
+en_013  ←  M for Mango
+ur_013  ←  M سے Mango - آم
+en_014  ←  N for Nose
+ur_014  ←  N سے Nose - ناک
+en_015  ←  O for Orange
+ur_015  ←  O سے Orange - مالٹا
+en_016  ←  P for Parrot
+ur_016  ←  P سے Parrot - طوطا
+en_017  ←  Q for Queen
+ur_017  ←  Q سے Queen - ملکہ
+en_018  ←  R for Rabbit
+ur_018  ←  R سے Rabbit - خرگوش
+en_019  ←  S for Sun
+ur_019  ←  S سے Sun - سورج
+en_020  ←  T for Tree
+ur_020  ←  T سے Tree - درخت
+en_021  ←  U for Umbrella
+ur_021  ←  U سے Umbrella - چھتری
+en_022  ←  V for Van
+ur_022  ←  V سے Van - وین
+en_023  ←  W for Watch
+ur_023  ←  W سے Watch - گھڑی
+en_024  ←  X for Xylophone
+ur_024  ←  X سے Xylophone - زائلوفون
+en_025  ←  Y for Yak
+ur_025  ←  Y سے Yak - یاک
+en_026  ←  Z for Zebra
+ur_026  ←  Z سے Zebra - زیبرا
+
+== Urdu Alphabet ==
+ur_027  ←  ا سے اونٹ
+ur_028  ←  ب سے بطخ
+ur_029  ←  پ سے پہاڑ
+ur_030  ←  ت سے تتلی
+ur_031  ←  ٹ سے ٹماٹر
+ur_032  ←  ث سے ثمر
+ur_033  ←  ج سے جہاز
+ur_034  ←  چ سے چاند
+ur_035  ←  ح سے حلوہ
+ur_036  ←  خ سے خرگوش
+ur_037  ←  د سے دروازہ
+ur_038  ←  ڈ سے ڈبہ
+ur_039  ←  ذ سے ذرہ
+ur_040  ←  ر سے ریل
+ur_041  ←  گھوڑا میں ڑ
+ur_042  ←  ز سے زرافہ
+ur_043  ←  ژ سے ژالہ
+ur_044  ←  س سے سیب
+ur_045  ←  ش سے شیر
+ur_046  ←  ص سے صابن
+ur_047  ←  ض سے ضعیف
+ur_048  ←  ط سے طوطا
+ur_049  ←  ظ سے ظروف
+ur_050  ←  ع سے عینک
+ur_051  ←  غ سے غبارہ
+ur_052  ←  ف سے فاختہ
+ur_053  ←  ق سے قلم
+ur_054  ←  ک سے کتاب
+ur_055  ←  گ سے گائے
+ur_056  ←  ل سے لیموں
+ur_057  ←  م سے مچھلی
+ur_058  ←  ن سے ناریل
+ur_059  ←  و سے ورق
+ur_060  ←  ہ سے ہاتھی
+ur_061  ←  گھڑی میں ھ
+ur_062  ←  مائیک میں ء
+ur_063  ←  ی سے یکہ
+ur_064  ←  کیلے میں ے
+
+== Numbers ==
+en_027  ←  One
+ur_065  ←  ایک
+en_028  ←  Two
+ur_066  ←  دو
+en_029  ←  Three
+ur_067  ←  تین
+en_030  ←  Four
+ur_068  ←  چار
+en_031  ←  Five
+ur_069  ←  پانچ
+en_032  ←  Six
+ur_070  ←  چھ
+en_033  ←  Seven
+ur_071  ←  سات
+en_034  ←  Eight
+ur_072  ←  آٹھ
+en_035  ←  Nine
+ur_073  ←  نو
+en_036  ←  Ten
+ur_074  ←  دس
+
+== Colors & Shapes ==
+en_037  ←  Red
+ur_075  ←  لال
+en_038  ←  Blue
+ur_076  ←  نیلا
+en_039  ←  Green
+ur_077  ←  سبز
+en_040  ←  Yellow
+ur_078  ←  پیلا
+en_041  ←  Square
+ur_079  ←  مربع
+en_042  ←  Triangle
+ur_080  ←  مثلث
+en_043  ←  Circle
+ur_081  ←  دائرہ
+en_044  ←  Star
+ur_082  ←  ستارہ
+
+== Animals & Birds ==
+en_045  ←  Lion
+ur_083  ←  شیر
+en_046  ←  Elephant
+ur_084  ←  ہاتھی
+en_047  ←  Cat
+ur_085  ←  بلی
+en_048  ←  Dog
+ur_086  ←  کتا
+en_049  ←  Bird
+ur_087  ←  پرندہ
+en_050  ←  Parrot
+ur_088  ←  طوطا
+en_051  ←  Duck
+ur_089  ←  بطخ
+en_052  ←  Rabbit
+ur_090  ←  خرگوش
+
+== Fruits & Vegetables ==
+en_053  ←  Apple
+ur_091  ←  سیب
+en_054  ←  Banana
+ur_092  ←  کیلا
+en_055  ←  Orange
+ur_093  ←  مالٹا
+en_056  ←  Grapes
+ur_094  ←  انگور
+en_057  ←  Carrot
+ur_095  ←  گاجر
+en_058  ←  Potato
+ur_096  ←  آلو
+en_059  ←  Tomato
+ur_097  ←  ٹماٹر
+en_060  ←  Cucumber
+ur_098  ←  کھیرا
