@@ -1,14 +1,17 @@
 name: kids_learning_world
-description: A free Urdu and English learning app for children ages 3 to 8.
+description: A bilingual Urdu and English learning app for kids.
 publish_to: 'none'
 version: 1.0.0+1
 
 environment:
-  sdk: '>=3.3.0 <4.0.0'
+  sdk: '>=3.0.0 <4.0.0'
 
 dependencies:
   flutter:
     sdk: flutter
+  cupertino_icons: ^1.0.8
+  flutter_tts: ^4.2.0
+  shared_preferences: ^2.3.2
 
 dev_dependencies:
   flutter_test:
