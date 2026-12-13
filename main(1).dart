@@ -1,0 +1,414 @@
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(const KidsLearningWorldApp());
+}
+
+class KidsLearningWorldApp extends StatelessWidget {
+  const KidsLearningWorldApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: 'Kids Learning World',
+      theme: ThemeData(
+        useMaterial3: true,
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF6750A4)),
+        scaffoldBackgroundColor: const Color(0xFFF7F5FF),
+        fontFamily: 'Roboto',
+      ),
+      home: const HomePage(),
+    );
+  }
+}
+
+class LearningCategory {
+  final String emoji;
+  final String english;
+  final String urdu;
+  final Color color;
+  final List<LearningItem> items;
+
+  const LearningCategory({
+    required this.emoji,
+    required this.english,
+    required this.urdu,
+    required this.color,
+    required this.items,
+  });
+}
+
+class LearningItem {
+  final String emoji;
+  final String english;
+  final String urdu;
+  const LearningItem(this.emoji, this.english, this.urdu);
+}
+
+const categories = <LearningCategory>[
+  LearningCategory(
+    emoji: '🔤',
+    english: 'English Alphabet',
+    urdu: 'انگریزی حروف',
+    color: Color(0xFFE2EAFE),
+    items: [
+      LearningItem('🍎', 'A for Apple', 'A سے Apple'),
+      LearningItem('⚽', 'B for Ball', 'B سے Ball'),
+      LearningItem('🐱', 'C for Cat', 'C سے Cat'),
+      LearningItem('🐶', 'D for Dog', 'D سے Dog'),
+      LearningItem('🥚', 'E for Egg', 'E سے Egg'),
+      LearningItem('🐟', 'F for Fish', 'F سے Fish'),
+      LearningItem('🍇', 'G for Grapes', 'G سے Grapes'),
+      LearningItem('🏠', 'H for House', 'H سے House'),
+    ],
+  ),
+  LearningCategory(
+    emoji: 'ا ب پ',
+    english: 'Urdu Alphabet',
+    urdu: 'اردو حروفِ تہجی',
+    color: Color(0xFFFFE8D9),
+    items: [
+      LearningItem('🍎', 'ا — انار', 'ا سے انار'),
+      LearningItem('🦆', 'ب — بطخ', 'ب سے بطخ'),
+      LearningItem('🐐', 'پ — پہاڑ', 'پ سے پہاڑ'),
+      LearningItem('🏠', 'ت — تتلی', 'ت سے تتلی'),
+      LearningItem('🍇', 'ٹ — ٹماٹر', 'ٹ سے ٹماٹر'),
+      LearningItem('🐘', 'ہ — ہاتھی', 'ہ سے ہاتھی'),
+    ],
+  ),
+  LearningCategory(
+    emoji: '🔢',
+    english: 'Numbers',
+    urdu: 'گنتی',
+    color: Color(0xFFE0F5E9),
+    items: [
+      LearningItem('1️⃣', 'One', 'ایک'),
+      LearningItem('2️⃣', 'Two', 'دو'),
+      LearningItem('3️⃣', 'Three', 'تین'),
+      LearningItem('4️⃣', 'Four', 'چار'),
+      LearningItem('5️⃣', 'Five', 'پانچ'),
+      LearningItem('6️⃣', 'Six', 'چھ'),
+      LearningItem('7️⃣', 'Seven', 'سات'),
+      LearningItem('8️⃣', 'Eight', 'آٹھ'),
+      LearningItem('9️⃣', 'Nine', 'نو'),
+      LearningItem('🔟', 'Ten', 'دس'),
+    ],
+  ),
+  LearningCategory(
+    emoji: '🎨',
+    english: 'Colors & Shapes',
+    urdu: 'رنگ اور اشکال',
+    color: Color(0xFFFFF0C9),
+    items: [
+      LearningItem('🔴', 'Red', 'لال'),
+      LearningItem('🔵', 'Blue', 'نیلا'),
+      LearningItem('🟢', 'Green', 'سبز'),
+      LearningItem('🟡', 'Yellow', 'پیلا'),
+      LearningItem('⬛', 'Square', 'مربع'),
+      LearningItem('🔺', 'Triangle', 'مثلث'),
+      LearningItem('⚪', 'Circle', 'دائرہ'),
+      LearningItem('⭐', 'Star', 'ستارہ'),
+    ],
+  ),
+  LearningCategory(
+    emoji: '🐾',
+    english: 'Animals & Birds',
+    urdu: 'جانور اور پرندے',
+    color: Color(0xFFFCE1EF),
+    items: [
+      LearningItem('🦁', 'Lion', 'شیر'),
+      LearningItem('🐘', 'Elephant', 'ہاتھی'),
+      LearningItem('🐱', 'Cat', 'بلی'),
+      LearningItem('🐶', 'Dog', 'کتا'),
+      LearningItem('🐦', 'Bird', 'پرندہ'),
+      LearningItem('🦜', 'Parrot', 'طوطا'),
+      LearningItem('🦆', 'Duck', 'بطخ'),
+      LearningItem('🐰', 'Rabbit', 'خرگوش'),
+    ],
+  ),
+  LearningCategory(
+    emoji: '🍎',
+    english: 'Fruits & Vegetables',
+    urdu: 'پھل اور سبزیاں',
+    color: Color(0xFFE4F2FF),
+    items: [
+      LearningItem('🍎', 'Apple', 'سیب'),
+      LearningItem('🍌', 'Banana', 'کیلا'),
+      LearningItem('🍊', 'Orange', 'مالٹا'),
+      LearningItem('🍇', 'Grapes', 'انگور'),
+      LearningItem('🥕', 'Carrot', 'گاجر'),
+      LearningItem('🥔', 'Potato', 'آلو'),
+      LearningItem('🍅', 'Tomato', 'ٹماٹر'),
+      LearningItem('🥒', 'Cucumber', 'کھیرا'),
+    ],
+  ),
+];
+
+class HomePage extends StatelessWidget {
+  const HomePage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: SafeArea(
+        child: CustomScrollView(
+          slivers: [
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(20, 18, 20, 10),
+              sliver: SliverToBoxAdapter(
+                child: Row(
+                  children: [
+                    const CircleAvatar(
+                      radius: 25,
+                      backgroundColor: Color(0xFFE9DFFF),
+                      child: Text('🧒', style: TextStyle(fontSize: 27)),
+                    ),
+                    const SizedBox(width: 12),
+                    const Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Kids Learning World',
+                            style: TextStyle(
+                              fontSize: 21,
+                              fontWeight: FontWeight.w800,
+                              color: Color(0xFF30234D),
+                            ),
+                          ),
+                          Text(
+                            'Learn • Play • Grow | سیکھیں • کھیلیں • بڑھیں',
+                            style: TextStyle(fontSize: 11, color: Colors.black54),
+                          ),
+                        ],
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'About',
+                      onPressed: () => showAboutDialog(
+                        context: context,
+                        applicationName: 'Kids Learning World',
+                        applicationVersion: '1.0.0',
+                        children: const [
+                          Text('A fun bilingual learning app for children.'),
+                          Text('بچوں کے لیے اردو اور انگریزی کی تعلیمی ایپ۔'),
+                        ],
+                      ),
+                      icon: const Icon(Icons.info_outline),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(18, 10, 18, 18),
+              sliver: SliverToBoxAdapter(
+                child: Container(
+                  padding: const EdgeInsets.all(22),
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      colors: [Color(0xFF7556C9), Color(0xFFAA83E8)],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    borderRadius: BorderRadius.circular(25),
+                  ),
+                  child: const Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('🌈 Welcome, Little Learner!',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 22,
+                            fontWeight: FontWeight.bold,
+                          )),
+                      SizedBox(height: 8),
+                      Text(
+                        'Explore a happy world of learning.',
+                        style: TextStyle(color: Colors.white, fontSize: 15),
+                      ),
+                      SizedBox(height: 4),
+                      Text(
+                        'آؤ! کھیل کھیل میں نئی باتیں سیکھیں۔',
+                        textDirection: TextDirection.rtl,
+                        style: TextStyle(color: Colors.white, fontSize: 17),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            const SliverPadding(
+              padding: EdgeInsets.fromLTRB(20, 0, 20, 12),
+              sliver: SliverToBoxAdapter(
+                child: Text(
+                  'Choose What to Learn | سیکھنے کے لیے منتخب کریں',
+                  style: TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF30234D),
+                  ),
+                ),
+              ),
+            ),
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+              sliver: SliverGrid(
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
+                  mainAxisSpacing: 13,
+                  crossAxisSpacing: 13,
+                  childAspectRatio: 1.12,
+                ),
+                delegate: SliverChildBuilderDelegate(
+                  (context, index) {
+                    final category = categories[index];
+                    return CategoryCard(
+                      category: category,
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => CategoryPage(category: category),
+                        ),
+                      ),
+                    );
+                  },
+                  childCount: categories.length,
+                ),
+              ),
+            ),
+            const SliverToBoxAdapter(
+              child: Padding(
+                padding: EdgeInsets.only(bottom: 22),
+                child: Center(
+                  child: Text(
+                    'Made for curious little minds 💜',
+                    style: TextStyle(color: Colors.black54, fontSize: 12),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class CategoryCard extends StatelessWidget {
+  final LearningCategory category;
+  final VoidCallback onTap;
+
+  const CategoryCard({
+    super.key,
+    required this.category,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: category.color,
+      borderRadius: BorderRadius.circular(22),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(22),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(13),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(category.emoji,
+                  style: const TextStyle(fontSize: 34),
+                  textAlign: TextAlign.center),
+              const SizedBox(height: 9),
+              Text(
+                category.english,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 14,
+                  color: Color(0xFF30234D),
+                ),
+              ),
+              const SizedBox(height: 3),
+              Text(
+                category.urdu,
+                textAlign: TextAlign.center,
+                textDirection: TextDirection.rtl,
+                style: const TextStyle(fontSize: 14, color: Colors.black87),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class CategoryPage extends StatelessWidget {
+  final LearningCategory category;
+  const CategoryPage({super.key, required this.category});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(category.english),
+        backgroundColor: category.color,
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Text(
+            category.urdu,
+            textDirection: TextDirection.rtl,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 14),
+          ...category.items.map(
+            (item) => Card(
+              elevation: 0,
+              color: category.color.withValues(alpha: 0.65),
+              margin: const EdgeInsets.only(bottom: 10),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 18,
+                  vertical: 15,
+                ),
+                child: Row(
+                  children: [
+                    Text(item.emoji, style: const TextStyle(fontSize: 34)),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            item.english,
+                            style: const TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            item.urdu,
+                            textDirection: TextDirection.rtl,
+                            style: const TextStyle(fontSize: 17),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
