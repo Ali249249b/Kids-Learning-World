@@ -15,6 +15,9 @@ LETTERS = dict(zip(
 ))
 
 
+LETTERS['آ'] = 'الف مد آ'
+
+
 def spoken(lang, word):
     if lang != 'ur':
         return word
