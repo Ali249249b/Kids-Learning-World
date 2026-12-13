@@ -1,8 +1,53 @@
-
 import 'package:flutter/material.dart';
+import 'package:flutter_tts/flutter_tts.dart';
 
 void main() {
   runApp(const KidsLearningWorldApp());
+}
+
+// Shared text-to-speech engine.
+final FlutterTts _tts = FlutterTts();
+
+Future<void> speakWord(String word, String language) async {
+  try {
+    await _tts.stop();
+    await _tts.setLanguage(language);
+    await _tts.setSpeechRate(0.42);
+    await _tts.setVolume(1.0);
+    await _tts.speak(word);
+  } catch (e) {
+    debugPrint('Text-to-speech error: $e');
+  }
+}
+
+void showBigPicture(BuildContext context, String emoji) {
+  showDialog<void>(
+    context: context,
+    builder: (dialogContext) => Dialog(
+      backgroundColor: Colors.white,
+      child: GestureDetector(
+        onTap: () => Navigator.pop(dialogContext),
+        child: Padding(
+          padding: const EdgeInsets.all(28),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                emoji,
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 120),
+              ),
+              const SizedBox(height: 12),
+              const Text(
+                'Tap to close',
+                style: TextStyle(fontSize: 14, color: Colors.black54),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 class KidsLearningWorldApp extends StatelessWidget {
@@ -213,10 +258,7 @@ class HomePage extends StatelessWidget {
                   padding: const EdgeInsets.all(22),
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                      colors: [
-                        Color(0xFF7556C9),
-                        Color(0xFFAA83E8),
-                      ],
+                      colors: [Color(0xFF7556C9), Color(0xFFAA83E8)],
                     ),
                     borderRadius: BorderRadius.circular(25),
                   ),
@@ -234,19 +276,13 @@ class HomePage extends StatelessWidget {
                       SizedBox(height: 8),
                       Text(
                         'Explore a happy world of learning.',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 15,
-                        ),
+                        style: TextStyle(color: Colors.white, fontSize: 15),
                       ),
                       SizedBox(height: 4),
                       Text(
                         'آؤ! کھیل کھیل میں نئی باتیں سیکھیں۔',
                         textDirection: TextDirection.rtl,
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 17,
-                        ),
+                        style: TextStyle(color: Colors.white, fontSize: 17),
                       ),
                     ],
                   ),
@@ -269,8 +305,7 @@ class HomePage extends StatelessWidget {
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
               sliver: SliverGrid(
-                gridDelegate:
-                    const SliverGridDelegateWithFixedCrossAxisCount(
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 2,
                   mainAxisSpacing: 13,
                   crossAxisSpacing: 13,
@@ -279,14 +314,12 @@ class HomePage extends StatelessWidget {
                 delegate: SliverChildBuilderDelegate(
                   (context, index) {
                     final category = categories[index];
-
                     return CategoryCard(
                       category: category,
                       onTap: () => Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (_) =>
-                              CategoryPage(category: category),
+                          builder: (_) => CategoryPage(category: category),
                         ),
                       ),
                     );
@@ -301,10 +334,7 @@ class HomePage extends StatelessWidget {
                 child: Center(
                   child: Text(
                     'Made for curious little minds 💜',
-                    style: TextStyle(
-                      color: Colors.black54,
-                      fontSize: 12,
-                    ),
+                    style: TextStyle(color: Colors.black54, fontSize: 12),
                   ),
                 ),
               ),
@@ -359,10 +389,7 @@ class CategoryCard extends StatelessWidget {
                 category.urdu,
                 textAlign: TextAlign.center,
                 textDirection: TextDirection.rtl,
-                style: const TextStyle(
-                  fontSize: 14,
-                  color: Colors.black87,
-                ),
+                style: const TextStyle(fontSize: 14, color: Colors.black87),
               ),
             ],
           ),
@@ -391,10 +418,7 @@ class CategoryPage extends StatelessWidget {
             category.urdu,
             textDirection: TextDirection.rtl,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.bold,
-            ),
+            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 14),
           ...category.items.map(
@@ -409,30 +433,50 @@ class CategoryPage extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
-                    Text(
-                      item.emoji,
-                      style: const TextStyle(fontSize: 34),
+                    GestureDetector(
+                      onTap: () => showBigPicture(context, item.emoji),
+                      child: Text(
+                        item.emoji,
+                        style: const TextStyle(fontSize: 42),
+                      ),
                     ),
                     const SizedBox(width: 16),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            item.english,
-                            style: const TextStyle(
-                              fontSize: 17,
-                              fontWeight: FontWeight.bold,
+                          InkWell(
+                            onTap: () => speakWord(item.english, 'en-US'),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 3),
+                              child: Text(
+                                item.english,
+                                style: const TextStyle(
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
                             ),
                           ),
                           const SizedBox(height: 4),
-                          Text(
-                            item.urdu,
-                            textDirection: TextDirection.rtl,
-                            style: const TextStyle(fontSize: 17),
+                          InkWell(
+                            onTap: () => speakWord(item.urdu, 'ur-PK'),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 3),
+                              child: Text(
+                                item.urdu,
+                                textDirection: TextDirection.rtl,
+                                style: const TextStyle(fontSize: 17),
+                              ),
+                            ),
                           ),
                         ],
                       ),
+                    ),
+                    IconButton(
+                      tooltip: 'Play English pronunciation',
+                      onPressed: () => speakWord(item.english, 'en-US'),
+                      icon: const Icon(Icons.volume_up),
                     ),
                   ],
                 ),
