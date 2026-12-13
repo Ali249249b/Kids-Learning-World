@@ -114,7 +114,7 @@ const categories = <LearningCategory>[
       LearningItem('🪁', 'K for Kite', 'K سے Kite - پتنگ'),
       LearningItem('🦁', 'L for Lion', 'L سے Lion - شیر'),
       LearningItem('🥭', 'M for Mango', 'M سے Mango - آم'),
-      LearningItem('🪺', 'N for Nest', 'N سے Nest - گھونسلا'),
+      LearningItem('👃', 'N for Nose', 'N سے Nose - ناک'),
       LearningItem('🍊', 'O for Orange', 'O سے Orange - مالٹا'),
       LearningItem('🦜', 'P for Parrot', 'P سے Parrot - طوطا'),
       LearningItem('👸', 'Q for Queen', 'Q سے Queen - ملکہ'),
@@ -124,7 +124,7 @@ const categories = <LearningCategory>[
       LearningItem('☂️', 'U for Umbrella', 'U سے Umbrella - چھتری'),
       LearningItem('🚐', 'V for Van', 'V سے Van - وین'),
       LearningItem('⌚', 'W for Watch', 'W سے Watch - گھڑی'),
-      LearningItem('🩻', 'X for X-ray', 'X سے X-ray - ایکسرے'),
+      LearningItem('🎶', 'X for Xylophone', 'X سے Xylophone - زائلوفون'),
       LearningItem('🐂', 'Y for Yak', 'Y سے Yak - یاک'),
       LearningItem('🦓', 'Z for Zebra', 'Z سے Zebra - زیبرا'),
     ],
@@ -170,7 +170,7 @@ const categories = <LearningCategory>[
       LearningItem('📄', 'Wao - Page', 'و سے ورق'),
       LearningItem('🐘', 'Hay - Elephant', 'ہ سے ہاتھی'),
       LearningItem('⏰', 'Do Chashmi Hay - Clock', 'گھڑی میں ھ'),
-      LearningItem('🪞', 'Hamza - Mirror', 'آئینہ میں ء'),
+      LearningItem('🎤', 'Hamza - Mic', 'مائیک میں ء'),
       LearningItem('🛺', 'Choti Yay - Rickshaw', 'ی سے یکہ'),
       LearningItem('🍌', 'Bari Yay - Bananas', 'کیلے میں ے'),
     ],
@@ -462,7 +462,12 @@ class CategoryPage extends StatelessWidget {
         backgroundColor: category.color,
       ),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.fromLTRB(
+          16,
+          16,
+          16,
+          16 + MediaQuery.of(context).padding.bottom,
+        ),
         children: [
           Text(
             category.urdu,
