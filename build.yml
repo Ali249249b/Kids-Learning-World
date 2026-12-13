@@ -1,0 +1,71 @@
+
+name: Build Kids Learning World APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Generate Android Project
+        run: flutter create --platforms=android --project-name kids_learning_world --org com.kidslearningworld .
+
+      - name: Allow Text-to-Speech on Android 11+
+        run: |
+          MANIFEST=android/app/src/main/AndroidManifest.xml
+          sed -i 's|<application|<queries><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent></queries>\n    <application|' "$MANIFEST"
+          grep -q "android.intent.action.TTS_SERVICE" "$MANIFEST"
+
+      - name: Set app name and logo
+        run: |
+          sed -i 's|android:label="[^"]*"|android:label="Kids Learning World"|' android/app/src/main/AndroidManifest.xml
+          for pair in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
+            convert icon.png -resize ${pair#*:}x${pair#*:} android/app/src/main/res/mipmap-${pair%:*}/ic_launcher.png
+          done
+
+      - name: Restore signing key
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+        run: |
+          if [ -z "$SIGNING_KEY" ]; then echo "::error::SIGNING_KEY secret is missing"; exit 1; fi
+          mkdir -p "$HOME/.android"
+          echo "$SIGNING_KEY" | base64 -d > "$HOME/.android/debug.keystore"
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build APK
+        env:
+          ANDROID_USER_HOME: /home/runner/.android
+        run: flutter build apk --release --build-number=${{ github.run_number }}
+
+      - name: Check APK signature
+        run: |
+          WANT=$(keytool -list -v -keystore "$HOME/.android/debug.keystore" -storepass android | grep -m1 'SHA256:' | awk '{print $2}' | tr -d ':' | tr 'A-F' 'a-f')
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$APKSIGNER" verify --print-certs build/app/outputs/flutter-apk/app-release.apk | grep -q "$WANT"
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: kids-learning-world-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
