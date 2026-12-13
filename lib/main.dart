@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
@@ -41,55 +43,240 @@ Future<void> speakWord(String word, String language) async {
   }
 }
 
-// Speaks the word and shows it large in a pop-up.
-void showBigWord(
-  BuildContext context,
-  String emoji,
-  String word,
-  String language,
-) {
-  speakWord(word, language);
-  showDialog<void>(
-    context: context,
-    builder: (dialogContext) => Dialog(
-      backgroundColor: Colors.white,
-      child: InkWell(
-        onTap: () => Navigator.pop(dialogContext),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(28),
+// Every word has three pictures: assets/images/<name>_1.jpg ... _3.jpg
+String picturePath(String name, int number) =>
+    'assets/images/${name}_$number.jpg';
+
+// Numbers are shown by counting pictures of these objects.
+const countingPictures = ['apple', 'orange', 'butterfly'];
+
+class WordPicture extends StatelessWidget {
+  final LearningItem item;
+  final int number;
+  final BoxFit fit;
+
+  const WordPicture({
+    super.key,
+    required this.item,
+    this.number = 1,
+    this.fit = BoxFit.cover,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final count = numberValues[item.emoji];
+    if (count != null) {
+      return FittedBox(
+        child: SizedBox(
+          width: 200,
+          height: 200,
           child: Column(
-            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text(emoji, style: const TextStyle(fontSize: 120)),
-              const SizedBox(height: 16),
               Text(
-                word,
-                textAlign: TextAlign.center,
-                textDirection:
-                    language == 'ur-PK' ? TextDirection.rtl : TextDirection.ltr,
+                '$count',
                 style: const TextStyle(
-                  fontSize: 44,
-                  fontWeight: FontWeight.bold,
+                  fontSize: 70,
+                  height: 1.1,
+                  fontWeight: FontWeight.w900,
                   color: Color(0xFF30234D),
                 ),
               ),
-              const SizedBox(height: 12),
-              IconButton(
-                iconSize: 44,
-                onPressed: () => speakWord(word, language),
-                icon: const Icon(Icons.volume_up),
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 4,
+                runSpacing: 4,
+                children: List.generate(
+                  count,
+                  (_) => ClipOval(
+                    child: Image.asset(
+                      picturePath(countingPictures[number - 1], 1),
+                      width: 36,
+                      height: 36,
+                      cacheWidth: 120,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                ),
               ),
-              const Text(
-                'Tap to close | بند کرنے کے لیے دبائیں',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 14, color: Colors.black54),
+            ],
+          ),
+        ),
+      );
+    }
+    return Image.asset(
+      picturePath(pictureNames[item.emoji]!, number),
+      fit: fit,
+      width: double.infinity,
+      height: double.infinity,
+      cacheWidth: 500,
+    );
+  }
+}
+
+// Speaks the word and opens a large box with its three pictures.
+void showWordBox(BuildContext context, LearningItem item, bool urduPage) {
+  speakWord(
+    urduPage ? item.urdu : item.english,
+    urduPage ? 'ur-PK' : 'en-US',
+  );
+  showDialog<void>(
+    context: context,
+    builder: (_) => WordBox(item: item),
+  );
+}
+
+class WordBox extends StatefulWidget {
+  final LearningItem item;
+
+  const WordBox({super.key, required this.item});
+
+  @override
+  State<WordBox> createState() => _WordBoxState();
+}
+
+class _WordBoxState extends State<WordBox> {
+  int selected = 1;
+
+  Widget wordButton(String word, String language) {
+    return Card(
+      color: const Color(0xFFF1ECFF),
+      elevation: 0,
+      child: InkWell(
+        onTap: () => speakWord(word, language),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          child: Row(
+            children: [
+              const Icon(Icons.volume_up, size: 30),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  word,
+                  textAlign: TextAlign.center,
+                  textDirection: language == 'ur-PK'
+                      ? TextDirection.rtl
+                      : TextDirection.ltr,
+                  style: const TextStyle(
+                    fontSize: 28,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF30234D),
+                  ),
+                ),
               ),
             ],
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final item = widget.item;
+    return Dialog(
+      backgroundColor: Colors.white,
+      insetPadding: const EdgeInsets.all(16),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 440),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AspectRatio(
+                aspectRatio: 1,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(18),
+                  child: WordPicture(
+                    item: item,
+                    number: selected,
+                    fit: BoxFit.contain,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  for (var n = 1; n <= 3; n++)
+                    Expanded(
+                      child: GestureDetector(
+                        onTap: () => setState(() => selected = n),
+                        child: Container(
+                          margin: const EdgeInsets.symmetric(horizontal: 4),
+                          height: 80,
+                          clipBehavior: Clip.antiAlias,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          foregroundDecoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              width: 3,
+                              color: n == selected
+                                  ? const Color(0xFF7556C9)
+                                  : Colors.black12,
+                            ),
+                          ),
+                          child: WordPicture(item: item, number: n),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              wordButton(item.english, 'en-US'),
+              wordButton(item.urdu, 'ur-PK'),
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Close | بند کریں'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class CreditsPage extends StatelessWidget {
+  const CreditsPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Picture credits')),
+      body: FutureBuilder<String>(
+        future: rootBundle.loadString('assets/images/credits.json'),
+        builder: (context, snapshot) {
+          if (!snapshot.hasData) return const SizedBox();
+          final credits = jsonDecode(snapshot.data!) as List<dynamic>;
+          return ListView.builder(
+            padding: const EdgeInsets.all(12),
+            itemCount: credits.length + 1,
+            itemBuilder: (context, index) {
+              if (index == 0) {
+                return const Padding(
+                  padding: EdgeInsets.all(8),
+                  child: Text(
+                    'Pictures from Wikimedia Commons, resized (some cropped).',
+                  ),
+                );
+              }
+              final c = credits[index - 1] as Map<String, dynamic>;
+              return ListTile(
+                title: Text(c['title'] as String),
+                subtitle: SelectableText(
+                  '${c['author']} · ${c['license']}\n${c['url']}',
+                ),
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
 }
 
 class KidsLearningWorldApp extends StatelessWidget {
@@ -335,6 +522,7 @@ class HomePage extends StatelessWidget {
                         children: const [
                           Text('A fun bilingual learning app for children.'),
                           Text('بچوں کے لیے اردو اور انگریزی کی تعلیمی ایپ۔'),
+                          CreditsButton(),
                         ],
                       ),
                       icon: const Icon(Icons.info_outline),
@@ -438,6 +626,36 @@ class HomePage extends StatelessWidget {
   }
 }
 
+Widget categoryPicture(LearningCategory category) {
+  const pictures = {
+    'English Alphabet': 'apple',
+    'Colors & Shapes': 'red',
+    'Animals & Birds': 'lion',
+    'Fruits & Vegetables': 'fruit',
+  };
+  final name = pictures[category.english];
+  if (name == null) {
+    return Text(
+      category.english == 'Numbers' ? '123' : 'ا ب پ',
+      style: const TextStyle(
+        fontSize: 30,
+        fontWeight: FontWeight.bold,
+        color: Color(0xFF30234D),
+      ),
+    );
+  }
+  return ClipRRect(
+    borderRadius: BorderRadius.circular(12),
+    child: Image.asset(
+      picturePath(name, 1),
+      width: 70,
+      height: 70,
+      cacheWidth: 220,
+      fit: BoxFit.cover,
+    ),
+  );
+}
+
 class CategoryCard extends StatelessWidget {
   final LearningCategory category;
   final VoidCallback onTap;
@@ -461,12 +679,8 @@ class CategoryCard extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text(
-                category.emoji,
-                style: const TextStyle(fontSize: 34),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 9),
+              Expanded(child: Center(child: categoryPicture(category))),
+              const SizedBox(height: 6),
               Text(
                 category.english,
                 textAlign: TextAlign.center,
@@ -505,98 +719,56 @@ class CategoryPage extends StatelessWidget {
         title: Text(category.english),
         backgroundColor: category.color,
       ),
-      body: ListView(
-        padding: EdgeInsets.fromLTRB(
-          16,
-          16,
-          16,
-          16 + MediaQuery.of(context).padding.bottom,
-        ),
-        children: [
-          Text(
-            category.urdu,
-            textDirection: TextDirection.rtl,
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+      body: CustomScrollView(
+        slivers: [
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 16, 12, 4),
+              child: Text(
+                category.urdu,
+                textDirection: TextDirection.rtl,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
           ),
-          const SizedBox(height: 14),
-          ...category.items.map(
-            (item) => Card(
-              elevation: 0,
-              color: category.color.withOpacity(0.65),
-              margin: const EdgeInsets.only(bottom: 10),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 18,
-                  vertical: 15,
-                ),
-                child: Row(
-                  children: [
-                    GestureDetector(
-                      onTap: () => showBigWord(
-                        context,
-                        item.emoji,
-                        _isUrduPage ? item.urdu : item.english,
-                        _isUrduPage ? 'ur-PK' : 'en-US',
-                      ),
-                      child: Text(
-                        item.emoji,
-                        style: const TextStyle(fontSize: 42),
-                      ),
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          InkWell(
-                            onTap: () => showBigWord(
-                              context,
-                              item.emoji,
-                              item.english,
-                              'en-US',
-                            ),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 3),
-                              child: Text(
-                                item.english,
-                                style: const TextStyle(
-                                  fontSize: 17,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          InkWell(
-                            onTap: () => showBigWord(
-                              context,
-                              item.emoji,
-                              item.urdu,
-                              'ur-PK',
-                            ),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 3),
-                              child: Text(
-                                item.urdu,
-                                textDirection: TextDirection.rtl,
-                                style: const TextStyle(fontSize: 17),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    IconButton(
-                      tooltip: 'Play pronunciation',
-                      onPressed: () => speakWord(
-                        _isUrduPage ? item.urdu : item.english,
-                        _isUrduPage ? 'ur-PK' : 'en-US',
-                      ),
-                      icon: const Icon(Icons.volume_up),
-                    ),
-                  ],
-                ),
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(
+              12,
+              10,
+              12,
+              16 + MediaQuery.of(context).padding.bottom,
+            ),
+            // The Urdu alphabet starts from the right.
+            sliver: SliverGrid(
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                mainAxisSpacing: 12,
+                crossAxisSpacing: 12,
+                childAspectRatio: 0.74,
+              ),
+              delegate: SliverChildBuilderDelegate(
+                (context, index) {
+                  final item = category.items[index];
+                  final tile = WordTile(
+                    item: item,
+                    color: category.color,
+                    urduPage: _isUrduPage,
+                  );
+                  if (!_isUrduPage) return tile;
+                  // Mirror the column so that alif is on the right.
+                  final mirrored = index.isEven ? index + 1 : index - 1;
+                  if (mirrored >= category.items.length) return tile;
+                  return WordTile(
+                    item: category.items[mirrored],
+                    color: category.color,
+                    urduPage: true,
+                  );
+                },
+                childCount: category.items.length,
               ),
             ),
           ),
@@ -605,6 +777,173 @@ class CategoryPage extends StatelessWidget {
     );
   }
 }
+
+class WordTile extends StatelessWidget {
+  final LearningItem item;
+  final Color color;
+  final bool urduPage;
+
+  const WordTile({
+    super.key,
+    required this.item,
+    required this.color,
+    required this.urduPage,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: color,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: const BorderSide(color: Colors.black12, width: 1.5),
+      ),
+      child: InkWell(
+        onTap: () => showWordBox(context, item, urduPage),
+        child: Padding(
+          padding: const EdgeInsets.all(8),
+          child: Column(
+            children: [
+              Expanded(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: WordPicture(item: item),
+                ),
+              ),
+              const SizedBox(height: 6),
+              SizedBox(
+                height: 58,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Column(
+                    children: [
+                      Text(
+                        item.english,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      Text(
+                        item.urdu,
+                        textDirection: TextDirection.rtl,
+                        style: const TextStyle(fontSize: 16),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class CreditsButton extends StatelessWidget {
+  const CreditsButton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return TextButton(
+      onPressed: () => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const CreditsPage()),
+      ),
+      child: const Text('Picture credits | تصاویر کا حوالہ'),
+    );
+  }
+}
+
+// The emoji in each item is only used to find its pictures.
+const pictureNames = <String, String>{
+  '🍎': 'apple',
+  '⚽': 'ball',
+  '🐱': 'cat',
+  '🐶': 'dog',
+  '🥚': 'egg',
+  '🐟': 'fish',
+  '🍇': 'grapes',
+  '🏠': 'house',
+  '🍦': 'icecream',
+  '🧃': 'juice',
+  '🪁': 'kite',
+  '🦁': 'lion',
+  '🥭': 'mango',
+  '👃': 'nose',
+  '🍊': 'orange',
+  '🦜': 'parrot',
+  '👸': 'queen',
+  '🐰': 'rabbit',
+  '☀️': 'sun',
+  '🌳': 'tree',
+  '☂️': 'umbrella',
+  '🚐': 'van',
+  '⌚': 'watch',
+  '🎶': 'xylophone',
+  '🐂': 'yak',
+  '🦓': 'zebra',
+  '🐫': 'camel',
+  '🦆': 'duck',
+  '⛰️': 'mountain',
+  '🦋': 'butterfly',
+  '🍅': 'tomato',
+  '🍑': 'fruit',
+  '✈️': 'airplane',
+  '🌙': 'moon',
+  '🍮': 'halwa',
+  '🚪': 'door',
+  '📦': 'box',
+  '✨': 'particle',
+  '🚂': 'train',
+  '🐎': 'horse',
+  '🦒': 'giraffe',
+  '🌨️': 'hail',
+  '🧼': 'soap',
+  '👴': 'oldman',
+  '🍽️': 'utensils',
+  '👓': 'glasses',
+  '🎈': 'balloon',
+  '🕊️': 'dove',
+  '🖊️': 'pen',
+  '📖': 'book',
+  '🐄': 'cow',
+  '🍋': 'lemon',
+  '🥥': 'coconut',
+  '📄': 'page',
+  '🐘': 'elephant',
+  '⏰': 'clock',
+  '🎤': 'mic',
+  '🛺': 'rickshaw',
+  '🍌': 'banana',
+  '🔴': 'red',
+  '🔵': 'blue',
+  '🟢': 'green',
+  '🟡': 'yellow',
+  '⬛': 'square',
+  '🔺': 'triangle',
+  '⚪': 'circle',
+  '⭐': 'star',
+  '🐦': 'bird',
+  '🥕': 'carrot',
+  '🥔': 'potato',
+  '🥒': 'cucumber',
+};
+
+const numberValues = <String, int>{
+  '1️⃣': 1,
+  '2️⃣': 2,
+  '3️⃣': 3,
+  '4️⃣': 4,
+  '5️⃣': 5,
+  '6️⃣': 6,
+  '7️⃣': 7,
+  '8️⃣': 8,
+  '9️⃣': 9,
+  '🔟': 10,
+};
 
 // Word -> recording file name (without extension).
 const audioFiles = <String, String>{
