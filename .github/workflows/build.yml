@@ -49,6 +49,16 @@ jobs:
           mkdir -p "$HOME/.android"
           echo "$SIGNING_KEY" | base64 -d > "$HOME/.android/debug.keystore"
 
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Create voice files
+        run: |
+          pip install edge-tts
+          python tools/make_audio.py
+
       - name: Install dependencies
         run: flutter pub get
 
