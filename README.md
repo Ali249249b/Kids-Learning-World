@@ -1,18 +1,56 @@
-# Kids Learning World — Version 1.0 starter
+# Kids Learning World 🌈
 
-A free, colorful Urdu + English learning app starter for children ages 3–8.
+A colorful bilingual (English and Urdu) Flutter learning app for children.
 
-## Included in this starter
-- Colorful home screen
-- Home / Learn / Quiz / Parents navigation
-- Starter letter and number lesson cards
-- One simple quiz
-- No ads, analytics, accounts, or network calls
+## Features
 
-## Build an Android APK
-This repository includes a GitHub Actions workflow at `.github/workflows/build.yml`.
-Push the files to the `main` branch, or run the workflow manually from GitHub Actions.
-Download the `kids-learning-world-apk` artifact after the workflow succeeds.
+- English alphabet learning
+- Urdu alphabet learning
+- Numbers in English and Urdu
+- Colors and shapes
+- Animals and birds
+- Fruits and vegetables
+- Simple, child-friendly category screens
+- Bilingual labels throughout the app
 
-## Important
-This is a first starter version. Lesson audio, drawing canvas, progress saving, and expanded curriculum are planned for later versions.
+## Getting Started
+
+1. Install Flutter on your computer.
+2. Clone this repository:
+   ```bash
+   git clone https://github.com/Ali249249b/Kids-Learning-World.git
+   ```
+3. Open the project folder:
+   ```bash
+   cd Kids-Learning-World
+   ```
+4. Install dependencies:
+   ```bash
+   flutter pub get
+   ```
+5. Run the app:
+   ```bash
+   flutter run
+   ```
+
+## Project Structure
+
+```text
+Kids-Learning-World/
+├── lib/
+│   └── main.dart
+├── pubspec.yaml
+└── README.md
+```
+
+## Language
+
+The app is designed to help children explore learning in both English and Urdu.
+
+## Version
+
+1.0.0
+
+## License
+
+This project is currently provided for personal learning and development.
