@@ -20,26 +20,47 @@ Future<void> speakWord(String word, String language) async {
   }
 }
 
-void showBigPicture(BuildContext context, String emoji) {
+// Speaks the word and shows it large in a pop-up.
+void showBigWord(
+  BuildContext context,
+  String emoji,
+  String word,
+  String language,
+) {
+  speakWord(word, language);
   showDialog<void>(
     context: context,
     builder: (dialogContext) => Dialog(
       backgroundColor: Colors.white,
-      child: GestureDetector(
+      child: InkWell(
         onTap: () => Navigator.pop(dialogContext),
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(28),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              Text(emoji, style: const TextStyle(fontSize: 120)),
+              const SizedBox(height: 16),
               Text(
-                emoji,
+                word,
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 120),
+                textDirection:
+                    language == 'ur-PK' ? TextDirection.rtl : TextDirection.ltr,
+                style: const TextStyle(
+                  fontSize: 44,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF30234D),
+                ),
               ),
               const SizedBox(height: 12),
+              IconButton(
+                iconSize: 44,
+                onPressed: () => speakWord(word, language),
+                icon: const Icon(Icons.volume_up),
+              ),
               const Text(
-                'Tap to close',
+                'Tap to close | بند کرنے کے لیے دبائیں',
+                textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 14, color: Colors.black54),
               ),
             ],
@@ -454,6 +475,8 @@ class CategoryPage extends StatelessWidget {
 
   const CategoryPage({super.key, required this.category});
 
+  bool get _isUrduPage => category.english == 'Urdu Alphabet';
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -489,7 +512,12 @@ class CategoryPage extends StatelessWidget {
                 child: Row(
                   children: [
                     GestureDetector(
-                      onTap: () => showBigPicture(context, item.emoji),
+                      onTap: () => showBigWord(
+                        context,
+                        item.emoji,
+                        _isUrduPage ? item.urdu : item.english,
+                        _isUrduPage ? 'ur-PK' : 'en-US',
+                      ),
                       child: Text(
                         item.emoji,
                         style: const TextStyle(fontSize: 42),
@@ -501,7 +529,12 @@ class CategoryPage extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           InkWell(
-                            onTap: () => speakWord(item.english, 'en-US'),
+                            onTap: () => showBigWord(
+                              context,
+                              item.emoji,
+                              item.english,
+                              'en-US',
+                            ),
                             child: Padding(
                               padding: const EdgeInsets.symmetric(vertical: 3),
                               child: Text(
@@ -515,7 +548,12 @@ class CategoryPage extends StatelessWidget {
                           ),
                           const SizedBox(height: 4),
                           InkWell(
-                            onTap: () => speakWord(item.urdu, 'ur-PK'),
+                            onTap: () => showBigWord(
+                              context,
+                              item.emoji,
+                              item.urdu,
+                              'ur-PK',
+                            ),
                             child: Padding(
                               padding: const EdgeInsets.symmetric(vertical: 3),
                               child: Text(
@@ -529,8 +567,11 @@ class CategoryPage extends StatelessWidget {
                       ),
                     ),
                     IconButton(
-                      tooltip: 'Play English pronunciation',
-                      onPressed: () => speakWord(item.english, 'en-US'),
+                      tooltip: 'Play pronunciation',
+                      onPressed: () => speakWord(
+                        _isUrduPage ? item.urdu : item.english,
+                        _isUrduPage ? 'ur-PK' : 'en-US',
+                      ),
                       icon: const Icon(Icons.volume_up),
                     ),
                   ],
