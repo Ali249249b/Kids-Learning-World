@@ -56,7 +56,7 @@ jobs:
 
       - name: Create voice files
         run: |
-          pip install edge-tts
+          pip install edge-tts gTTS
           python tools/make_audio.py
 
       - name: Install dependencies

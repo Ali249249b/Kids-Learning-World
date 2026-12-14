@@ -5,7 +5,9 @@ import os
 import re
 import sys
 
-VOICES = {'en': 'en-US-JennyNeural', 'ur': 'ur-PK-UzmaNeural'}
+# English uses an edge-tts voice. Urdu uses the Google Translate voice
+# (gTTS), chosen by listening to samples.
+ENGLISH_VOICE = 'en-US-JennyNeural'
 
 # Single Urdu letters are read by their names.
 LETTERS = dict(zip(
@@ -18,14 +20,10 @@ LETTERS = dict(zip(
 LETTERS['آ'] = 'الف مد آ'
 
 
-# Short vowels help the Urdu voice read these words correctly.
-VOWELS = dict(pair.split('=') for pair in '''کتا=کُتّا بلی=بِلّی الو=اُلُّو اونٹ=اُونٹ چڑیا=چِڑیا خوبانی=خُوبانی عطر=عِطر عقاب=عُقاب ثمر=ثَمَر ثور=ثَور ثعلب=ثَعلَب ظرف=ظَرف ظروف=ظُروف ضعیف=ضَعِیف ضعیفہ=ضَعِیفہ ذرہ=ذَرّہ ذہین=ذَہِین حوض=حَوض شہد=شَہَد صبح=صُبح ورق=وَرَق ہرن=ہِرَن مرغی=مُرغی گھڑی=گھَڑی تتلی=تِتلی ٹماٹر=ٹَماٹَر پتنگ=پَتَنگ کدو=کَدُّو مولی=مُولی لومڑی=لومَڑی ملکہ=مَلِکہ سبز=سَبز'''.split())
-
-
 def spoken(lang, word):
     if lang != 'ur':
         return word + '.'
-    return ' '.join(LETTERS.get(p, VOWELS.get(p, p)) for p in word.split()) + '۔'
+    return ' '.join(LETTERS.get(p, p) for p in word.split()) + '۔'
 
 
 def entries():
@@ -34,24 +32,35 @@ def entries():
     return re.findall(r"'(en|ur):([^']+)': '(\w+)',", block)
 
 
-async def make(lang, word, name):
-    import edge_tts
+async def speak(lang, word, path):
+    if lang == 'ur':
+        from gtts import gTTS
 
+        gTTS(spoken(lang, word), lang='ur').save(path)
+        # Short pause so Google does not block the build.
+        await asyncio.sleep(0.5)
+    else:
+        import edge_tts
+
+        voice = edge_tts.Communicate(spoken(lang, word), ENGLISH_VOICE, rate='-35%')
+        await voice.save(path)
+
+
+async def make(lang, word, name):
     path = f'assets/audio/{name}.mp3'
     # A recording you uploaded yourself is kept.
     if any(os.path.exists(f'assets/audio/{name}.{e}') for e in ('mp3', 'm4a', 'wav')):
         return
-    for attempt in range(1, 5):
+    for attempt in range(1, 7):
         try:
-            voice = edge_tts.Communicate(spoken(lang, word), VOICES[lang], rate='-35%')
-            await voice.save(path)
+            await speak(lang, word, path)
             if os.path.getsize(path) > 0:
                 return
         except Exception as error:
             print(f'{name}: attempt {attempt} failed: {error}')
         if os.path.exists(path):
             os.remove(path)
-        await asyncio.sleep(3 * attempt)
+        await asyncio.sleep(10 * attempt)
     sys.exit(f'Could not create audio for {name}')
 
 
