@@ -82,99 +82,290 @@ List<List<String>> wordParts(LearningItem item) {
   ];
 }
 
-// ---- Shabash ----
-Future<void> showShabash(BuildContext context) async {
+// ---- Picture quiz ----
+// Asks "where is ...?" and the child taps one of three pictures.
+Future<void> showQuiz(
+  BuildContext context,
+  LearningItem answer,
+  List<LearningItem> pool,
+) async {
   if (!context.mounted) return;
-  showDialog<void>(
+  // Wrong choices must not show the same picture as the answer.
+  final others = <String, LearningItem>{
+    for (final item in pool)
+      if (item.image != answer.image) item.image: item,
+  }.values.toList()
+    ..shuffle();
+  final choices = [answer, ...others.take(2)]..shuffle();
+  await showDialog<void>(
     context: context,
-    builder: (_) => const ShabashBox(),
+    builder: (_) => QuizBox(answer: answer, choices: choices),
   );
-  final turn = ++_audioTurn;
-  try {
-    await _tts.stop();
-    await _player.stop();
-    await _playAsset('sounds/clap.wav');
-    if (turn == _audioTurn) await _sayOne('شاباش', 'ur-PK');
-  } catch (e) {
-    debugPrint('Audio error: $e');
-  }
+  _audioTurn++;
+  await _player.stop();
+  await _tts.stop();
 }
 
-class ShabashBox extends StatefulWidget {
-  const ShabashBox({super.key});
+class QuizBox extends StatefulWidget {
+  final LearningItem answer;
+  final List<LearningItem> choices;
+
+  const QuizBox({super.key, required this.answer, required this.choices});
 
   @override
-  State<ShabashBox> createState() => _ShabashBoxState();
+  State<QuizBox> createState() => _QuizBoxState();
 }
 
-class _ShabashBoxState extends State<ShabashBox> {
-  Timer? timer;
+class _QuizBoxState extends State<QuizBox> {
+  final Set<LearningItem> wrong = {};
+  bool solved = false;
+
+  // The English alphabet asks with the object's English name.
+  String get englishName => widget.answer.english.split(' for ').last;
+
+  String get urduName => widget.answer.urdu
+      .split(' - ')
+      .last
+      .split(' سے ')
+      .last
+      .split(' میں ')
+      .first;
 
   @override
   void initState() {
     super.initState();
-    timer = Timer(const Duration(seconds: 4), () {
-      if (mounted && (ModalRoute.of(context)?.isCurrent ?? false)) {
-        Navigator.pop(context);
-      }
-    });
+    ask();
   }
 
-  @override
-  void dispose() {
-    timer?.cancel();
-    super.dispose();
+  Future<void> ask() => playSequence([
+        ...wordParts(widget.answer),
+        ['کہاں ہے', 'ur-PK'],
+      ]);
+
+  void choose(LearningItem item) {
+    if (solved) return;
+    if (item == widget.answer) {
+      setState(() => solved = true);
+      playSequence(wordParts(item));
+    } else {
+      setState(() => wrong.add(item));
+      ask();
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () => Navigator.pop(context),
-      child: Dialog(
-        backgroundColor: const Color(0xFFFFB300),
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: TweenAnimationBuilder<double>(
-            tween: Tween(begin: 0.3, end: 1),
-            duration: const Duration(milliseconds: 900),
-            curve: Curves.elasticOut,
-            builder: (_, scale, child) =>
-                Transform.scale(scale: scale, child: child),
-            child: const Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(Icons.star, size: 56, color: Colors.white),
-                    Icon(Icons.star, size: 90, color: Colors.white),
-                    Icon(Icons.star, size: 56, color: Colors.white),
-                  ],
+    return Dialog(
+      backgroundColor: Colors.white,
+      insetPadding: const EdgeInsets.all(16),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 440),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                '$urduName کہاں ہے؟',
+                textAlign: TextAlign.center,
+                textDirection: TextDirection.rtl,
+                style: const TextStyle(
+                  fontSize: 34,
+                  fontWeight: FontWeight.w900,
+                  color: Color(0xFF01579B),
                 ),
+              ),
+              if (widget.answer.english.isNotEmpty)
                 Text(
-                  'شاباش!',
-                  textDirection: TextDirection.rtl,
-                  style: TextStyle(
-                    fontSize: 64,
+                  'Where is $englishName?',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 22,
                     fontWeight: FontWeight.w900,
-                    color: Color(0xFF4E1D00),
+                    color: Color(0xFF01579B),
                   ),
                 ),
-                Text(
-                  'Well done!',
-                  style: TextStyle(
-                    fontSize: 28,
-                    fontWeight: FontWeight.w900,
-                    color: Color(0xFF4E1D00),
-                  ),
-                ),
-              ],
-            ),
+              IconButton(
+                iconSize: 40,
+                onPressed: ask,
+                icon: const Icon(Icons.volume_up),
+              ),
+              Row(
+                children: [
+                  for (final item in widget.choices)
+                    Expanded(
+                      child: GestureDetector(
+                        onTap: () => choose(item),
+                        child: Padding(
+                          padding: const EdgeInsets.all(4),
+                          child: AspectRatio(
+                            aspectRatio: 0.85,
+                            child: Stack(
+                              fit: StackFit.expand,
+                              children: [
+                                Opacity(
+                                  opacity: wrong.contains(item) ? 0.3 : 1,
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(14),
+                                    child: WordPicture(item: item),
+                                  ),
+                                ),
+                                if (wrong.contains(item))
+                                  const Icon(Icons.close,
+                                      size: 56, color: Color(0xFFE53935)),
+                                if (solved && item == widget.answer)
+                                  const Icon(Icons.check_circle,
+                                      size: 64, color: Color(0xFF43A047)),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Close | بند کریں'),
+              ),
+            ],
           ),
         ),
       ),
     );
   }
+}
+
+// ---- Letter tracing ----
+// The child draws with a finger over a large faded letter.
+class TracePage extends StatefulWidget {
+  final String letter;
+  final bool english;
+
+  const TracePage({super.key, required this.letter, required this.english});
+
+  @override
+  State<TracePage> createState() => _TracePageState();
+}
+
+class _TracePageState extends State<TracePage> {
+  final List<List<Offset>> strokes = [];
+  bool small = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final letter = small ? widget.letter.toLowerCase() : widget.letter;
+    return Scaffold(
+      appBar: AppBar(title: const Text('لکھیں | Write')),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            children: [
+              Expanded(
+                child: Center(
+                  child: AspectRatio(
+                    aspectRatio: 1,
+                    child: Container(
+                      clipBehavior: Clip.antiAlias,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(24),
+                      ),
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.all(24),
+                            child: FittedBox(
+                              child: Text(
+                                letter,
+                                textDirection: widget.english
+                                    ? TextDirection.ltr
+                                    : TextDirection.rtl,
+                                style: const TextStyle(
+                                  fontSize: 200,
+                                  fontWeight: FontWeight.w900,
+                                  color: Color(0x33000000),
+                                ),
+                              ),
+                            ),
+                          ),
+                          GestureDetector(
+                            onPanStart: (d) => setState(
+                                () => strokes.add([d.localPosition])),
+                            onPanUpdate: (d) => setState(
+                                () => strokes.last.add(d.localPosition)),
+                            child: CustomPaint(
+                              painter: StrokePainter(strokes),
+                              child: const SizedBox.expand(),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  if (widget.english)
+                    FilledButton(
+                      onPressed: () => setState(() {
+                        small = !small;
+                        strokes.clear();
+                      }),
+                      child: Text(
+                        small ? widget.letter : widget.letter.toLowerCase(),
+                        style: const TextStyle(fontSize: 26),
+                      ),
+                    ),
+                  FilledButton.icon(
+                    onPressed: () => setState(strokes.clear),
+                    icon: const Icon(Icons.delete),
+                    label: const Text(
+                      'صاف کریں',
+                      style: TextStyle(fontSize: 22),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class StrokePainter extends CustomPainter {
+  final List<List<Offset>> strokes;
+
+  StrokePainter(this.strokes);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = const Color(0xFFFB8C00)
+      ..strokeWidth = 18
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round
+      ..style = PaintingStyle.stroke;
+    for (final stroke in strokes) {
+      final path = Path()..moveTo(stroke.first.dx, stroke.first.dy);
+      for (final point in stroke) {
+        path.lineTo(point.dx, point.dy);
+      }
+      canvas.drawPath(path, paint);
+    }
+  }
+
+  // The stroke lists change in place, so always repaint.
+  @override
+  bool shouldRepaint(StrokePainter oldDelegate) => true;
 }
 
 // Every word has three pictures: assets/images/<name>_1.jpg ... _3.jpg
@@ -248,20 +439,28 @@ class WordPicture extends StatelessWidget {
   }
 }
 
-// Different words opened since the last Shabash.
-final Set<String> _openedWords = {};
+// Different words opened since the last quiz.
+final Set<LearningItem> _openedWords = {};
 
 // Speaks the word and opens a large box with its three pictures.
-Future<void> showWordBox(BuildContext context, LearningItem item) async {
-  _openedWords.add(item.english);
-  showDialog<void>(
+// The quiz starts when the box of the third word is closed.
+Future<void> showWordBox(
+  BuildContext context,
+  LearningItem item,
+  List<LearningItem> pool,
+) async {
+  _openedWords.add(item);
+  playSequence(wordParts(item));
+  await showDialog<void>(
     context: context,
     builder: (_) => WordBox(item: item),
   );
-  final finished = await playSequence(wordParts(item));
-  if (finished && _openedWords.length >= 3 && context.mounted) {
+  // Only words of this page are asked.
+  final opened = _openedWords.where(pool.contains).toList();
+  if (opened.length >= 3 && context.mounted) {
     _openedWords.clear();
-    showShabash(context);
+    opened.shuffle();
+    await showQuiz(context, opened.first, pool);
   }
 }
 
@@ -492,12 +691,31 @@ class _LetterBoxState extends State<LetterBox> {
     final seen = _seenWords.putIfAbsent(letter, () => <int>{});
     _lastWord[letter] = index;
     seen.add(index);
-    final finished = await playSequence(wordParts(widget.words[index]));
-    if (finished && mounted && seen.length == widget.words.length) {
-      seen.clear();
-      _finishedLetters.add(letter);
-      showShabash(context);
-    }
+    if (seen.length == widget.words.length) _finishedLetters.add(letter);
+    await playSequence(wordParts(widget.words[index]));
+  }
+
+  void write() {
+    _audioTurn++;
+    _player.stop();
+    _tts.stop();
+    Navigator.push(
+      context,
+      MaterialPageRoute<void>(
+        builder: (_) => TracePage(
+          letter: letter,
+          english: widget.words.first.english.isNotEmpty,
+        ),
+      ),
+    );
+  }
+
+  void quiz() {
+    // Choices come from the whole alphabet of this page.
+    final pool = categories
+        .firstWhere((c) => c.items.contains(widget.words.first))
+        .items;
+    showQuiz(context, widget.words[index], pool);
   }
 
   void next() {
@@ -595,6 +813,28 @@ class _LetterBoxState extends State<LetterBox> {
                           fontWeight: FontWeight.w900,
                         ),
                       ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    child: FilledButton.icon(
+                      onPressed: write,
+                      icon: const Icon(Icons.edit),
+                      label: const Text('لکھیں',
+                          style: TextStyle(fontSize: 22)),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: FilledButton.icon(
+                      onPressed: quiz,
+                      icon: const Icon(Icons.quiz),
+                      label: const Text('کوئز',
+                          style: TextStyle(fontSize: 22)),
                     ),
                   ),
                 ],
@@ -1337,6 +1577,7 @@ class CategoryPage extends StatelessWidget {
                       return WordTile(
                         item: category.items[index],
                         color: category.color,
+                        pool: category.items,
                       );
                     }
                     // Three words belong to each letter.
@@ -1361,8 +1602,14 @@ class CategoryPage extends StatelessWidget {
 class WordTile extends StatelessWidget {
   final LearningItem item;
   final Color color;
+  final List<LearningItem> pool;
 
-  const WordTile({super.key, required this.item, required this.color});
+  const WordTile({
+    super.key,
+    required this.item,
+    required this.color,
+    required this.pool,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -1374,7 +1621,7 @@ class WordTile extends StatelessWidget {
         side: const BorderSide(color: Colors.black12, width: 1.5),
       ),
       child: InkWell(
-        onTap: () => showWordBox(context, item),
+        onTap: () => showWordBox(context, item, pool),
         child: Padding(
           padding: const EdgeInsets.all(8),
           child: Column(
@@ -1867,5 +2114,5 @@ const audioFiles = <String, String>{
   'ur:لہسن': 'ur_258',
   'en:Turnip': 'en_170',
   'ur:شلجم': 'ur_259',
-  'ur:شاباش': 'ur_260',
+  'ur:کہاں ہے': 'ur_261',
 };
