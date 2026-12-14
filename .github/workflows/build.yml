@@ -6,6 +6,7 @@ on:
   push:
     branches:
       - main
+      - fasih-voice
 
 jobs:
   build:
@@ -56,8 +57,20 @@ jobs:
 
       - name: Create voice files
         run: |
-          pip install edge-tts gTTS
+          pip install edge-tts gTTS sherpa-onnx==1.13.2
+          NAME=vits-piper-ur_PK-fasih-medium
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/voice.tar.bz2" "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/$NAME.tar.bz2"
+          echo "de64e03109f3c896b7cf910db6d9ffd2703e3d665580d9a19bedbf3e0760d0e4  $RUNNER_TEMP/voice.tar.bz2" | sha256sum -c -
+          tar -xjf "$RUNNER_TEMP/voice.tar.bz2" -C "$RUNNER_TEMP"
+          export FASIH_DIR="$RUNNER_TEMP/$NAME"
           python tools/make_audio.py
+          python tools/make_samples.py
+
+      - name: Upload voice samples
+        uses: actions/upload-artifact@v4
+        with:
+          name: voice-samples
+          path: samples/
 
       - name: Install dependencies
         run: flutter pub get

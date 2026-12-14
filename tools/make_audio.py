@@ -5,9 +5,10 @@ import os
 import re
 import sys
 
-# English uses an edge-tts voice. Urdu uses the Google Translate voice
-# (gTTS), chosen by listening to samples.
+# English uses an edge-tts voice. Urdu uses the Fasih voice (Piper model,
+# run with sherpa-onnx); FASIH_DIR points to the unpacked model.
 ENGLISH_VOICE = 'en-US-JennyNeural'
+FASIH_SPEED = 0.85  # a little slower, for children
 
 # Single Urdu letters are read by their names.
 LETTERS = dict(zip(
@@ -26,6 +27,31 @@ def spoken(lang, word):
     return ' '.join(LETTERS.get(p, p) for p in word.split()) + '۔'
 
 
+_fasih = None
+
+
+def fasih(text, path):
+    global _fasih
+    import sherpa_onnx
+
+    if _fasih is None:
+        folder = os.environ['FASIH_DIR']
+        _fasih = sherpa_onnx.OfflineTts(sherpa_onnx.OfflineTtsConfig(
+            model=sherpa_onnx.OfflineTtsModelConfig(
+                vits=sherpa_onnx.OfflineTtsVitsModelConfig(
+                    model=f'{folder}/ur_PK-fasih-medium.onnx',
+                    tokens=f'{folder}/tokens.txt',
+                    data_dir=f'{folder}/espeak-ng-data',
+                ),
+                num_threads=2,
+            ),
+        ))
+    audio = _fasih.generate(text, sid=0, speed=FASIH_SPEED)
+    if len(audio.samples) == 0:
+        raise RuntimeError('empty audio')
+    sherpa_onnx.write_wave(path, audio.samples, audio.sample_rate)
+
+
 def entries():
     source = open('lib/main.dart', encoding='utf-8').read()
     block = source.split('const audioFiles = <String, String>{')[1].split('};')[0]
@@ -34,11 +60,7 @@ def entries():
 
 async def speak(lang, word, path):
     if lang == 'ur':
-        from gtts import gTTS
-
-        gTTS(spoken(lang, word), lang='ur').save(path)
-        # Short pause so Google does not block the build.
-        await asyncio.sleep(0.5)
+        fasih(spoken(lang, word), path)
     else:
         import edge_tts
 
@@ -47,7 +69,7 @@ async def speak(lang, word, path):
 
 
 async def make(lang, word, name):
-    path = f'assets/audio/{name}.mp3'
+    path = f"assets/audio/{name}.{'wav' if lang == 'ur' else 'mp3'}"
     # A recording you uploaded yourself is kept.
     if any(os.path.exists(f'assets/audio/{name}.{e}') for e in ('mp3', 'm4a', 'wav')):
         return
