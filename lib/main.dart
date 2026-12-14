@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:audioplayers/audioplayers.dart';
@@ -14,32 +15,165 @@ final FlutterTts _tts = FlutterTts();
 
 final AudioPlayer _player = AudioPlayer();
 
-// Plays the recorded file if it is in assets/audio,
-// otherwise uses the phone's text-to-speech.
-Future<void> speakWord(String word, String language) async {
+// Raised each time new audio starts, so an older sequence stops.
+int _audioTurn = 0;
+
+Future<void> _playAsset(String path) async {
+  final done = _player.onPlayerComplete.first;
+  await _player.play(AssetSource(path));
+  await done.timeout(const Duration(seconds: 8), onTimeout: () {});
+}
+
+// Uses the file in assets/audio, otherwise the phone's text-to-speech.
+Future<void> _sayOne(String word, String language) async {
+  final name = audioFiles['${language.substring(0, 2)}:$word'];
+  if (name != null) {
+    for (final ext in ['mp3', 'm4a', 'wav']) {
+      try {
+        await rootBundle.load('assets/audio/$name.$ext');
+      } catch (_) {
+        continue;
+      }
+      await _playAsset('audio/$name.$ext');
+      return;
+    }
+  }
+  await _tts.awaitSpeakCompletion(true);
+  await _tts.setLanguage(language);
+  await _tts.setSpeechRate(0.35);
+  await _tts.setVolume(1.0);
+  await _tts.speak(word);
+}
+
+// Plays [text, language] parts one after another.
+// Returns false if other audio interrupted it.
+Future<bool> playSequence(List<List<String>> parts) async {
+  final turn = ++_audioTurn;
   try {
     await _tts.stop();
     await _player.stop();
-
-    final name = audioFiles['${language.substring(0, 2)}:$word'];
-    if (name != null) {
-      for (final ext in ['mp3', 'm4a', 'wav']) {
-        try {
-          await rootBundle.load('assets/audio/$name.$ext');
-        } catch (_) {
-          continue;
-        }
-        await _player.play(AssetSource('audio/$name.$ext'));
-        return;
-      }
+    for (final part in parts) {
+      if (turn != _audioTurn) return false;
+      await _sayOne(part[0], part[1]);
+      await Future<void>.delayed(const Duration(milliseconds: 350));
     }
-
-    await _tts.setLanguage(language);
-    await _tts.setSpeechRate(0.42);
-    await _tts.setVolume(1.0);
-    await _tts.speak(word);
   } catch (e) {
     debugPrint('Audio error: $e');
+  }
+  return turn == _audioTurn;
+}
+
+Future<void> speakWord(String word, String language) =>
+    playSequence([
+      [word, language],
+    ]);
+
+// What is read aloud for a word. On the English alphabet page the English
+// voice says the English part and the Urdu voice only the meaning.
+List<List<String>> wordParts(LearningItem item) {
+  if (item.english.isEmpty) {
+    return [
+      [item.urdu, 'ur-PK'],
+    ];
+  }
+  return [
+    [item.english, 'en-US'],
+    if (item.urdu.contains(' - ')) [item.urdu.split(' - ').last, 'ur-PK'],
+  ];
+}
+
+// ---- Shabash ----
+Future<void> showShabash(BuildContext context) async {
+  if (!context.mounted) return;
+  showDialog<void>(
+    context: context,
+    builder: (_) => const ShabashBox(),
+  );
+  final turn = ++_audioTurn;
+  try {
+    await _tts.stop();
+    await _player.stop();
+    await _playAsset('sounds/clap.wav');
+    if (turn == _audioTurn) await _sayOne('شاباش', 'ur-PK');
+  } catch (e) {
+    debugPrint('Audio error: $e');
+  }
+}
+
+class ShabashBox extends StatefulWidget {
+  const ShabashBox({super.key});
+
+  @override
+  State<ShabashBox> createState() => _ShabashBoxState();
+}
+
+class _ShabashBoxState extends State<ShabashBox> {
+  Timer? timer;
+
+  @override
+  void initState() {
+    super.initState();
+    timer = Timer(const Duration(seconds: 4), () {
+      if (mounted && (ModalRoute.of(context)?.isCurrent ?? false)) {
+        Navigator.pop(context);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () => Navigator.pop(context),
+      child: Dialog(
+        backgroundColor: const Color(0xFFFFB300),
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: TweenAnimationBuilder<double>(
+            tween: Tween(begin: 0.3, end: 1),
+            duration: const Duration(milliseconds: 900),
+            curve: Curves.elasticOut,
+            builder: (_, scale, child) =>
+                Transform.scale(scale: scale, child: child),
+            child: const Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.star, size: 56, color: Colors.white),
+                    Icon(Icons.star, size: 90, color: Colors.white),
+                    Icon(Icons.star, size: 56, color: Colors.white),
+                  ],
+                ),
+                Text(
+                  'شاباش!',
+                  textDirection: TextDirection.rtl,
+                  style: TextStyle(
+                    fontSize: 64,
+                    fontWeight: FontWeight.w900,
+                    color: Color(0xFF4E1D00),
+                  ),
+                ),
+                Text(
+                  'Well done!',
+                  style: TextStyle(
+                    fontSize: 28,
+                    fontWeight: FontWeight.w900,
+                    color: Color(0xFF4E1D00),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
 
@@ -79,7 +213,7 @@ class WordPicture extends StatelessWidget {
                   fontSize: 70,
                   height: 1.1,
                   fontWeight: FontWeight.w900,
-                  color: Color(0xFF30234D),
+                  color: Color(0xFF01579B),
                 ),
               ),
               Wrap(
@@ -114,16 +248,21 @@ class WordPicture extends StatelessWidget {
   }
 }
 
+// Different words opened since the last Shabash.
+final Set<String> _openedWords = {};
+
 // Speaks the word and opens a large box with its three pictures.
-void showWordBox(BuildContext context, LearningItem item, bool urduPage) {
-  speakWord(
-    urduPage ? item.urdu : item.english,
-    urduPage ? 'ur-PK' : 'en-US',
-  );
+Future<void> showWordBox(BuildContext context, LearningItem item) async {
+  _openedWords.add(item.english);
   showDialog<void>(
     context: context,
     builder: (_) => WordBox(item: item),
   );
+  final finished = await playSequence(wordParts(item));
+  if (finished && _openedWords.length >= 3 && context.mounted) {
+    _openedWords.clear();
+    showShabash(context);
+  }
 }
 
 class WordBox extends StatefulWidget {
@@ -140,7 +279,7 @@ class _WordBoxState extends State<WordBox> {
 
   Widget wordButton(String word, String language) {
     return Card(
-      color: const Color(0xFFF1ECFF),
+      color: const Color(0xFFE1F5FE),
       elevation: 0,
       child: InkWell(
         onTap: () => speakWord(word, language),
@@ -160,7 +299,7 @@ class _WordBoxState extends State<WordBox> {
                   style: TextStyle(
                     fontSize: language == 'ur-PK' ? 34 : 28,
                     fontWeight: FontWeight.w900,
-                    color: Color(0xFF30234D),
+                    color: Color(0xFF01579B),
                   ),
                 ),
               ),
@@ -215,7 +354,7 @@ class _WordBoxState extends State<WordBox> {
                             border: Border.all(
                               width: 3,
                               color: n == selected
-                                  ? const Color(0xFF7556C9)
+                                  ? const Color(0xFF0288D1)
                                   : Colors.black12,
                             ),
                           ),
@@ -228,6 +367,238 @@ class _WordBoxState extends State<WordBox> {
               const SizedBox(height: 10),
               if (item.english.isNotEmpty) wordButton(item.english, 'en-US'),
               wordButton(item.urdu, 'ur-PK'),
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Close | بند کریں'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// Letter -> last word shown (0..2), and the words seen in this round.
+final Map<String, int> _lastWord = {};
+final Map<String, Set<int>> _seenWords = {};
+final Set<String> _finishedLetters = {};
+
+const letterColors = [
+  Color(0xFFE53935),
+  Color(0xFFFB8C00),
+  Color(0xFF43A047),
+  Color(0xFF00897B),
+  Color(0xFF1E88E5),
+  Color(0xFF8E24AA),
+  Color(0xFFD81B60),
+];
+
+String letterOf(LearningItem item) {
+  if (item.english.isNotEmpty) return item.english[0];
+  final words = item.urdu.split(' ');
+  // "گھوڑا میں ڑ" ends with its letter, "ا سے اونٹ" starts with it.
+  return item.urdu.contains(' میں ') ? words.last : words.first;
+}
+
+class LetterTile extends StatefulWidget {
+  final List<LearningItem> words;
+  final Color color;
+
+  const LetterTile({super.key, required this.words, required this.color});
+
+  @override
+  State<LetterTile> createState() => _LetterTileState();
+}
+
+class _LetterTileState extends State<LetterTile> {
+  Future<void> open() async {
+    await showDialog<void>(
+      context: context,
+      builder: (_) => LetterBox(words: widget.words),
+    );
+    _audioTurn++;
+    await _player.stop();
+    await _tts.stop();
+    if (mounted) setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final first = widget.words.first;
+    final letter = letterOf(first);
+    final english = first.english.isNotEmpty;
+    return Material(
+      color: widget.color,
+      elevation: 4,
+      borderRadius: BorderRadius.circular(24),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: open,
+        child: Stack(
+          children: [
+            Center(
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: FittedBox(
+                  child: Text(
+                    english ? '$letter ${letter.toLowerCase()}' : letter,
+                    textDirection:
+                        english ? TextDirection.ltr : TextDirection.rtl,
+                    style: const TextStyle(
+                      fontSize: 52,
+                      fontWeight: FontWeight.w900,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            if (_finishedLetters.contains(letter))
+              const Positioned(
+                top: 6,
+                right: 6,
+                child: Icon(Icons.star, color: Color(0xFFFFEB3B), size: 26),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// Each tap shows the next of the three words of a letter.
+class LetterBox extends StatefulWidget {
+  final List<LearningItem> words;
+
+  const LetterBox({super.key, required this.words});
+
+  @override
+  State<LetterBox> createState() => _LetterBoxState();
+}
+
+class _LetterBoxState extends State<LetterBox> {
+  late final String letter = letterOf(widget.words.first);
+  late int index;
+
+  @override
+  void initState() {
+    super.initState();
+    index = ((_lastWord[letter] ?? -1) + 1) % widget.words.length;
+    show();
+  }
+
+  Future<void> show() async {
+    final seen = _seenWords.putIfAbsent(letter, () => <int>{});
+    _lastWord[letter] = index;
+    seen.add(index);
+    final finished = await playSequence(wordParts(widget.words[index]));
+    if (finished && mounted && seen.length == widget.words.length) {
+      seen.clear();
+      _finishedLetters.add(letter);
+      showShabash(context);
+    }
+  }
+
+  void next() {
+    setState(() => index = (index + 1) % widget.words.length);
+    show();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final item = widget.words[index];
+    return Dialog(
+      backgroundColor: Colors.white,
+      insetPadding: const EdgeInsets.all(16),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 440),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              GestureDetector(
+                onTap: next,
+                child: AspectRatio(
+                  aspectRatio: 1,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(18),
+                    child: WordPicture(
+                      key: ValueKey(index),
+                      item: item,
+                      fit: BoxFit.contain,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10),
+              if (item.english.isNotEmpty)
+                Text(
+                  item.english,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 32,
+                    fontWeight: FontWeight.w900,
+                    color: Color(0xFF01579B),
+                  ),
+                ),
+              Text(
+                item.english.isEmpty
+                    ? item.urdu
+                    : item.urdu.split(' - ').last,
+                textAlign: TextAlign.center,
+                textDirection: TextDirection.rtl,
+                style: const TextStyle(
+                  fontSize: 40,
+                  fontWeight: FontWeight.w900,
+                  color: Color(0xFF01579B),
+                ),
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  for (var i = 0; i < widget.words.length; i++)
+                    Padding(
+                      padding: const EdgeInsets.all(4),
+                      child: Icon(
+                        Icons.circle,
+                        size: 16,
+                        color: i == index
+                            ? const Color(0xFFFB8C00)
+                            : Colors.black12,
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Row(
+                children: [
+                  IconButton.filledTonal(
+                    iconSize: 34,
+                    onPressed: () => playSequence(wordParts(item)),
+                    icon: const Icon(Icons.volume_up),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: FilledButton(
+                      onPressed: next,
+                      style: FilledButton.styleFrom(
+                        backgroundColor: const Color(0xFF43A047),
+                        minimumSize: const Size.fromHeight(56),
+                      ),
+                      child: const Text(
+                        'Next | اگلی تصویر',
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
               TextButton(
                 onPressed: () => Navigator.pop(context),
                 child: const Text('Close | بند کریں'),
@@ -290,9 +661,14 @@ class KidsLearningWorldApp extends StatelessWidget {
       theme: ThemeData(
         useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF6750A4),
+          seedColor: const Color(0xFF0288D1),
         ),
-        scaffoldBackgroundColor: const Color(0xFFF7F5FF),
+        scaffoldBackgroundColor: const Color(0xFFE1F5FE),
+        appBarTheme: const AppBarTheme(
+          backgroundColor: Color(0xFF0277BD),
+          foregroundColor: Colors.white,
+          centerTitle: true,
+        ),
       ),
       home: const HomePage(),
     );
@@ -329,7 +705,7 @@ const categories = <LearningCategory>[
     emoji: '🔤',
     english: 'English Alphabet',
     urdu: 'انگریزی حروف',
-    color: Color(0xFFE2EAFE),
+    color: Color(0xFFB3E5FC),
     items: [
       LearningItem('apple', 'A for Apple', 'A سے Apple - سیب', 1),
       LearningItem('aunt', 'A for Aunt', 'A سے Aunt - آنٹی', 1),
@@ -415,7 +791,7 @@ const categories = <LearningCategory>[
     emoji: 'ا ب پ',
     english: 'Urdu Alphabet',
     urdu: 'اردو حروف تہجی',
-    color: Color(0xFFFFE8D9),
+    color: Color(0xFFFFCCBC),
     items: [
       LearningItem('mango', '', 'آ سے آم', 1),
       LearningItem('potato', '', 'آ سے آلو', 1),
@@ -540,7 +916,7 @@ const categories = <LearningCategory>[
     emoji: '🔢',
     english: 'Numbers',
     urdu: 'گنتی',
-    color: Color(0xFFE0F5E9),
+    color: Color(0xFFC8E6C9),
     items: [
       LearningItem('1', 'One', 'ایک'),
       LearningItem('2', 'Two', 'دو'),
@@ -568,7 +944,7 @@ const categories = <LearningCategory>[
     emoji: '🎨',
     english: 'Colors & Shapes',
     urdu: 'رنگ اور اشکال',
-    color: Color(0xFFFFF0C9),
+    color: Color(0xFFFFECB3),
     items: [
       LearningItem('red', 'Red', 'لال'),
       LearningItem('blue', 'Blue', 'نیلا'),
@@ -584,7 +960,7 @@ const categories = <LearningCategory>[
     emoji: '🐾',
     english: 'Pet Animals',
     urdu: 'پالتو جانور',
-    color: Color(0xFFFCE1EF),
+    color: Color(0xFFF8BBD0),
     items: [
       LearningItem('cat', 'Cat', 'بلی'),
       LearningItem('dog', 'Dog', 'کتا'),
@@ -608,7 +984,7 @@ const categories = <LearningCategory>[
     emoji: '🦁',
     english: 'Wild Animals',
     urdu: 'جنگلی جانور',
-    color: Color(0xFFE6F0D4),
+    color: Color(0xFFDCEDC8),
     items: [
       LearningItem('lion', 'Lion', 'شیر'),
       LearningItem('tiger', 'Tiger', 'باگھ'),
@@ -631,7 +1007,7 @@ const categories = <LearningCategory>[
     emoji: '🍎',
     english: 'Fruits & Vegetables',
     urdu: 'پھل اور سبزیاں',
-    color: Color(0xFFE4F2FF),
+    color: Color(0xFFFFE0B2),
     items: [
       LearningItem('apple', 'Apple', 'سیب'),
       LearningItem('banana', 'Banana', 'کیلا'),
@@ -686,7 +1062,7 @@ class HomePage extends StatelessWidget {
                   children: [
                     const CircleAvatar(
                       radius: 25,
-                      backgroundColor: Color(0xFFE9DFFF),
+                      backgroundColor: Color(0xFFFFE082),
                       child: Text('🧒', style: TextStyle(fontSize: 27)),
                     ),
                     const SizedBox(width: 12),
@@ -699,7 +1075,7 @@ class HomePage extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 21,
                               fontWeight: FontWeight.w800,
-                              color: Color(0xFF30234D),
+                              color: Color(0xFF01579B),
                             ),
                           ),
                           Text(
@@ -736,7 +1112,7 @@ class HomePage extends StatelessWidget {
                   padding: const EdgeInsets.all(22),
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                      colors: [Color(0xFF7556C9), Color(0xFFAA83E8)],
+                      colors: [Color(0xFFFF7043), Color(0xFFFFB300)],
                     ),
                     borderRadius: BorderRadius.circular(25),
                   ),
@@ -775,7 +1151,7 @@ class HomePage extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.w800,
-                    color: Color(0xFF30234D),
+                    color: Color(0xFF01579B),
                   ),
                 ),
               ),
@@ -839,7 +1215,7 @@ Widget categoryPicture(LearningCategory category) {
       style: const TextStyle(
         fontSize: 30,
         fontWeight: FontWeight.bold,
-        color: Color(0xFF30234D),
+        color: Color(0xFF01579B),
       ),
     );
   }
@@ -886,7 +1262,7 @@ class CategoryCard extends StatelessWidget {
                 style: const TextStyle(
                   fontWeight: FontWeight.bold,
                   fontSize: 14,
-                  color: Color(0xFF30234D),
+                  color: Color(0xFF01579B),
                 ),
               ),
               const SizedBox(height: 3),
@@ -921,7 +1297,6 @@ class CategoryPage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(category.english),
-        backgroundColor: category.color,
       ),
       body: CustomScrollView(
         slivers: [
@@ -952,19 +1327,28 @@ class CategoryPage extends StatelessWidget {
                   _isUrduPage ? TextDirection.rtl : TextDirection.ltr,
               child: SliverGrid(
                 gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  // Alphabet pages: the three words of a letter in one row.
                   crossAxisCount: _isAlphabet ? 3 : 2,
-                  mainAxisSpacing: 10,
-                  crossAxisSpacing: 10,
-                  childAspectRatio: _isAlphabet ? 0.62 : 0.74,
+                  mainAxisSpacing: 12,
+                  crossAxisSpacing: 12,
+                  childAspectRatio: _isAlphabet ? 1 : 0.74,
                 ),
                 delegate: SliverChildBuilderDelegate(
-                  (context, index) => WordTile(
-                    item: category.items[index],
-                    color: category.color,
-                    urduPage: _isUrduPage,
-                  ),
-                  childCount: category.items.length,
+                  (context, index) {
+                    if (!_isAlphabet) {
+                      return WordTile(
+                        item: category.items[index],
+                        color: category.color,
+                      );
+                    }
+                    // Three words belong to each letter.
+                    return LetterTile(
+                      words: category.items.sublist(index * 3, index * 3 + 3),
+                      color: letterColors[index % letterColors.length],
+                    );
+                  },
+                  childCount: _isAlphabet
+                      ? category.items.length ~/ 3
+                      : category.items.length,
                 ),
               ),
             ),
@@ -978,14 +1362,8 @@ class CategoryPage extends StatelessWidget {
 class WordTile extends StatelessWidget {
   final LearningItem item;
   final Color color;
-  final bool urduPage;
 
-  const WordTile({
-    super.key,
-    required this.item,
-    required this.color,
-    required this.urduPage,
-  });
+  const WordTile({super.key, required this.item, required this.color});
 
   @override
   Widget build(BuildContext context) {
@@ -997,7 +1375,7 @@ class WordTile extends StatelessWidget {
         side: const BorderSide(color: Colors.black12, width: 1.5),
       ),
       child: InkWell(
-        onTap: () => showWordBox(context, item, urduPage),
+        onTap: () => showWordBox(context, item),
         child: Padding(
           padding: const EdgeInsets.all(8),
           child: Column(
@@ -1062,161 +1440,161 @@ class CreditsButton extends StatelessWidget {
 // Word -> recording file name (without extension).
 const audioFiles = <String, String>{
   'en:A for Apple': 'en_001',
-  'ur:A سے Apple - سیب': 'ur_001',
+  'ur:سیب': 'ur_001',
   'en:A for Aunt': 'en_002',
-  'ur:A سے Aunt - آنٹی': 'ur_002',
+  'ur:آنٹی': 'ur_002',
   'en:A for Apron': 'en_003',
-  'ur:A سے Apron - ایپرن': 'ur_003',
+  'ur:ایپرن': 'ur_003',
   'en:B for Ball': 'en_004',
-  'ur:B سے Ball - گیند': 'ur_004',
+  'ur:گیند': 'ur_004',
   'en:B for Banana': 'en_005',
-  'ur:B سے Banana - کیلا': 'ur_005',
+  'ur:کیلا': 'ur_005',
   'en:B for Bus': 'en_006',
-  'ur:B سے Bus - بس': 'ur_006',
+  'ur:بس': 'ur_006',
   'en:C for Cat': 'en_007',
-  'ur:C سے Cat - بلی': 'ur_007',
+  'ur:بلی': 'ur_007',
   'en:C for Cup': 'en_008',
-  'ur:C سے Cup - کپ': 'ur_008',
+  'ur:کپ': 'ur_008',
   'en:C for Car': 'en_009',
-  'ur:C سے Car - کار': 'ur_009',
+  'ur:کار': 'ur_009',
   'en:D for Dog': 'en_010',
-  'ur:D سے Dog - کتا': 'ur_010',
+  'ur:کتا': 'ur_010',
   'en:D for Duck': 'en_011',
-  'ur:D سے Duck - بطخ': 'ur_011',
+  'ur:بطخ': 'ur_011',
   'en:D for Door': 'en_012',
-  'ur:D سے Door - دروازہ': 'ur_012',
+  'ur:دروازہ': 'ur_012',
   'en:E for Egg': 'en_013',
-  'ur:E سے Egg - انڈا': 'ur_013',
+  'ur:انڈا': 'ur_013',
   'en:E for Elephant': 'en_014',
-  'ur:E سے Elephant - ہاتھی': 'ur_014',
+  'ur:ہاتھی': 'ur_014',
   'en:E for Eye': 'en_015',
-  'ur:E سے Eye - آنکھ': 'ur_015',
+  'ur:آنکھ': 'ur_015',
   'en:F for Fish': 'en_016',
-  'ur:F سے Fish - مچھلی': 'ur_016',
+  'ur:مچھلی': 'ur_016',
   'en:F for Frog': 'en_017',
-  'ur:F سے Frog - مینڈک': 'ur_017',
+  'ur:مینڈک': 'ur_017',
   'en:F for Flower': 'en_018',
-  'ur:F سے Flower - پھول': 'ur_018',
+  'ur:پھول': 'ur_018',
   'en:G for Grapes': 'en_019',
-  'ur:G سے Grapes - انگور': 'ur_019',
+  'ur:انگور': 'ur_019',
   'en:G for Goat': 'en_020',
-  'ur:G سے Goat - بکری': 'ur_020',
+  'ur:بکری': 'ur_020',
   'en:G for Giraffe': 'en_021',
-  'ur:G سے Giraffe - زرافہ': 'ur_021',
+  'ur:زرافہ': 'ur_021',
   'en:H for House': 'en_022',
-  'ur:H سے House - گھر': 'ur_022',
+  'ur:گھر': 'ur_022',
   'en:H for Hen': 'en_023',
-  'ur:H سے Hen - مرغی': 'ur_023',
+  'ur:مرغی': 'ur_023',
   'en:H for Horse': 'en_024',
-  'ur:H سے Horse - گھوڑا': 'ur_024',
+  'ur:گھوڑا': 'ur_024',
   'en:I for Ice cream': 'en_025',
-  'ur:I سے Ice cream - آئس کریم': 'ur_025',
+  'ur:آئس کریم': 'ur_025',
   'en:I for Igloo': 'en_026',
-  'ur:I سے Igloo - برف کا گھر': 'ur_026',
+  'ur:برف کا گھر': 'ur_026',
   'en:I for Iron': 'en_027',
-  'ur:I سے Iron - استری': 'ur_027',
+  'ur:استری': 'ur_027',
   'en:J for Juice': 'en_028',
-  'ur:J سے Juice - جوس': 'ur_028',
+  'ur:جوس': 'ur_028',
   'en:J for Jug': 'en_029',
-  'ur:J سے Jug - جگ': 'ur_029',
+  'ur:جگ': 'ur_029',
   'en:J for Jeep': 'en_030',
-  'ur:J سے Jeep - جیپ': 'ur_030',
+  'ur:جیپ': 'ur_030',
   'en:K for Kite': 'en_031',
-  'ur:K سے Kite - پتنگ': 'ur_031',
+  'ur:پتنگ': 'ur_031',
   'en:K for Key': 'en_032',
-  'ur:K سے Key - چابی': 'ur_032',
+  'ur:چابی': 'ur_032',
   'en:K for Kangaroo': 'en_033',
-  'ur:K سے Kangaroo - کینگرو': 'ur_033',
+  'ur:کینگرو': 'ur_033',
   'en:L for Lion': 'en_034',
-  'ur:L سے Lion - شیر': 'ur_034',
+  'ur:شیر': 'ur_034',
   'en:L for Lemon': 'en_035',
-  'ur:L سے Lemon - لیموں': 'ur_035',
+  'ur:لیموں': 'ur_035',
   'en:L for Lock': 'en_036',
-  'ur:L سے Lock - تالا': 'ur_036',
+  'ur:تالا': 'ur_036',
   'en:M for Mango': 'en_037',
-  'ur:M سے Mango - آم': 'ur_037',
+  'ur:آم': 'ur_037',
   'en:M for Monkey': 'en_038',
-  'ur:M سے Monkey - بندر': 'ur_038',
+  'ur:بندر': 'ur_038',
   'en:M for Moon': 'en_039',
-  'ur:M سے Moon - چاند': 'ur_039',
+  'ur:چاند': 'ur_039',
   'en:N for Nose': 'en_040',
-  'ur:N سے Nose - ناک': 'ur_040',
+  'ur:ناک': 'ur_040',
   'en:N for Nest': 'en_041',
-  'ur:N سے Nest - گھونسلا': 'ur_041',
+  'ur:گھونسلا': 'ur_041',
   'en:N for Net': 'en_042',
-  'ur:N سے Net - جال': 'ur_042',
+  'ur:جال': 'ur_042',
   'en:O for Orange': 'en_043',
-  'ur:O سے Orange - مالٹا': 'ur_043',
+  'ur:مالٹا': 'ur_043',
   'en:O for Owl': 'en_044',
-  'ur:O سے Owl - الو': 'ur_044',
+  'ur:الو': 'ur_044',
   'en:O for Onion': 'en_045',
-  'ur:O سے Onion - پیاز': 'ur_045',
+  'ur:پیاز': 'ur_045',
   'en:P for Parrot': 'en_046',
-  'ur:P سے Parrot - طوطا': 'ur_046',
+  'ur:طوطا': 'ur_046',
   'en:P for Peacock': 'en_047',
-  'ur:P سے Peacock - مور': 'ur_047',
+  'ur:مور': 'ur_047',
   'en:P for Pen': 'en_048',
-  'ur:P سے Pen - قلم': 'ur_048',
+  'ur:قلم': 'ur_048',
   'en:Q for Queen': 'en_049',
-  'ur:Q سے Queen - ملکہ': 'ur_049',
+  'ur:ملکہ': 'ur_049',
   'en:Q for Quail': 'en_050',
-  'ur:Q سے Quail - بٹیر': 'ur_050',
+  'ur:بٹیر': 'ur_050',
   'en:Q for Quilt': 'en_051',
-  'ur:Q سے Quilt - رضائی': 'ur_051',
+  'ur:رضائی': 'ur_051',
   'en:R for Rabbit': 'en_052',
-  'ur:R سے Rabbit - خرگوش': 'ur_052',
+  'ur:خرگوش': 'ur_052',
   'en:R for Rose': 'en_053',
-  'ur:R سے Rose - گلاب': 'ur_053',
+  'ur:گلاب': 'ur_053',
   'en:R for Ring': 'en_054',
-  'ur:R سے Ring - انگوٹھی': 'ur_054',
+  'ur:انگوٹھی': 'ur_054',
   'en:S for Sun': 'en_055',
-  'ur:S سے Sun - سورج': 'ur_055',
+  'ur:سورج': 'ur_055',
   'en:S for Star': 'en_056',
-  'ur:S سے Star - ستارہ': 'ur_056',
+  'ur:ستارہ': 'ur_056',
   'en:S for Ship': 'en_057',
-  'ur:S سے Ship - بحری جہاز': 'ur_057',
+  'ur:بحری جہاز': 'ur_057',
   'en:T for Tree': 'en_058',
-  'ur:T سے Tree - درخت': 'ur_058',
+  'ur:درخت': 'ur_058',
   'en:T for Tiger': 'en_059',
-  'ur:T سے Tiger - باگھ': 'ur_059',
+  'ur:باگھ': 'ur_059',
   'en:T for Train': 'en_060',
-  'ur:T سے Train - ریل گاڑی': 'ur_060',
+  'ur:ریل گاڑی': 'ur_060',
   'en:U for Umbrella': 'en_061',
-  'ur:U سے Umbrella - چھتری': 'ur_061',
+  'ur:چھتری': 'ur_061',
   'en:U for Uncle': 'en_062',
-  'ur:U سے Uncle - انکل': 'ur_062',
+  'ur:انکل': 'ur_062',
   'en:U for Unicycle': 'en_063',
-  'ur:U سے Unicycle - ایک پہیہ سائیکل': 'ur_063',
+  'ur:ایک پہیہ سائیکل': 'ur_063',
   'en:V for Van': 'en_064',
-  'ur:V سے Van - وین': 'ur_064',
+  'ur:وین': 'ur_064',
   'en:V for Violin': 'en_065',
-  'ur:V سے Violin - وائلن': 'ur_065',
+  'ur:وائلن': 'ur_065',
   'en:V for Vegetables': 'en_066',
-  'ur:V سے Vegetables - سبزیاں': 'ur_066',
+  'ur:سبزیاں': 'ur_066',
   'en:W for Watch': 'en_067',
-  'ur:W سے Watch - گھڑی': 'ur_067',
+  'ur:گھڑی': 'ur_067',
   'en:W for Watermelon': 'en_068',
-  'ur:W سے Watermelon - تربوز': 'ur_068',
+  'ur:تربوز': 'ur_068',
   'en:W for Wheel': 'en_069',
-  'ur:W سے Wheel - پہیہ': 'ur_069',
+  'ur:پہیہ': 'ur_069',
   'en:X for Xylophone': 'en_070',
-  'ur:X سے Xylophone - زائلوفون': 'ur_070',
+  'ur:زائلوفون': 'ur_070',
   'en:X for X-ray': 'en_071',
-  'ur:X سے X-ray - ایکسرے': 'ur_071',
+  'ur:ایکسرے': 'ur_071',
   'en:X for Fox': 'en_072',
-  'ur:X سے Fox - لومڑی': 'ur_072',
+  'ur:لومڑی': 'ur_072',
   'en:Y for Yak': 'en_073',
-  'ur:Y سے Yak - یاک': 'ur_073',
+  'ur:یاک': 'ur_073',
   'en:Y for Yacht': 'en_074',
-  'ur:Y سے Yacht - کشتی': 'ur_074',
+  'ur:کشتی': 'ur_074',
   'en:Y for Yellow': 'en_075',
-  'ur:Y سے Yellow - پیلا': 'ur_075',
+  'ur:پیلا': 'ur_075',
   'en:Z for Zebra': 'en_076',
-  'ur:Z سے Zebra - زیبرا': 'ur_076',
+  'ur:زیبرا': 'ur_076',
   'en:Z for Zoo': 'en_077',
-  'ur:Z سے Zoo - چڑیا گھر': 'ur_077',
+  'ur:چڑیا گھر': 'ur_077',
   'en:Z for Zero': 'en_078',
-  'ur:Z سے Zero - صفر': 'ur_078',
+  'ur:صفر': 'ur_078',
   'ur:آ سے آم': 'ur_079',
   'ur:آ سے آلو': 'ur_080',
   'ur:آ سے آنکھ': 'ur_081',
@@ -1381,141 +1759,114 @@ const audioFiles = <String, String>{
   'en:Green': 'en_101',
   'ur:سبز': 'ur_218',
   'en:Yellow': 'en_102',
-  'ur:پیلا': 'ur_219',
   'en:Square': 'en_103',
-  'ur:مربع': 'ur_220',
+  'ur:مربع': 'ur_219',
   'en:Triangle': 'en_104',
-  'ur:مثلث': 'ur_221',
+  'ur:مثلث': 'ur_220',
   'en:Circle': 'en_105',
-  'ur:دائرہ': 'ur_222',
+  'ur:دائرہ': 'ur_221',
   'en:Star': 'en_106',
-  'ur:ستارہ': 'ur_223',
   'en:Cat': 'en_107',
-  'ur:بلی': 'ur_224',
   'en:Dog': 'en_108',
-  'ur:کتا': 'ur_225',
   'en:Rabbit': 'en_109',
-  'ur:خرگوش': 'ur_226',
   'en:Parrot': 'en_110',
-  'ur:طوطا': 'ur_227',
   'en:Pigeon': 'en_111',
-  'ur:کبوتر': 'ur_228',
+  'ur:کبوتر': 'ur_222',
   'en:Bird': 'en_112',
-  'ur:پرندہ': 'ur_229',
+  'ur:پرندہ': 'ur_223',
   'en:Hen': 'en_113',
-  'ur:مرغی': 'ur_230',
   'en:Duck': 'en_114',
-  'ur:بطخ': 'ur_231',
   'en:Goat': 'en_115',
-  'ur:بکری': 'ur_232',
   'en:Sheep': 'en_116',
-  'ur:بھیڑ': 'ur_233',
+  'ur:بھیڑ': 'ur_224',
   'en:Cow': 'en_117',
-  'ur:گائے': 'ur_234',
+  'ur:گائے': 'ur_225',
   'en:Buffalo': 'en_118',
-  'ur:بھینس': 'ur_235',
+  'ur:بھینس': 'ur_226',
   'en:Horse': 'en_119',
-  'ur:گھوڑا': 'ur_236',
   'en:Donkey': 'en_120',
-  'ur:گدھا': 'ur_237',
+  'ur:گدھا': 'ur_227',
   'en:Camel': 'en_121',
-  'ur:اونٹ': 'ur_238',
+  'ur:اونٹ': 'ur_228',
   'en:Fish': 'en_122',
-  'ur:مچھلی': 'ur_239',
   'en:Lion': 'en_123',
-  'ur:شیر': 'ur_240',
   'en:Tiger': 'en_124',
-  'ur:باگھ': 'ur_241',
   'en:Elephant': 'en_125',
-  'ur:ہاتھی': 'ur_242',
   'en:Giraffe': 'en_126',
-  'ur:زرافہ': 'ur_243',
   'en:Zebra': 'en_127',
-  'ur:زیبرا': 'ur_244',
   'en:Bear': 'en_128',
-  'ur:ریچھ': 'ur_245',
+  'ur:ریچھ': 'ur_229',
   'en:Monkey': 'en_129',
-  'ur:بندر': 'ur_246',
   'en:Wolf': 'en_130',
-  'ur:بھیڑیا': 'ur_247',
+  'ur:بھیڑیا': 'ur_230',
   'en:Fox': 'en_131',
-  'ur:لومڑی': 'ur_248',
   'en:Deer': 'en_132',
-  'ur:ہرن': 'ur_249',
+  'ur:ہرن': 'ur_231',
   'en:Crocodile': 'en_133',
-  'ur:مگرمچھ': 'ur_250',
+  'ur:مگرمچھ': 'ur_232',
   'en:Snake': 'en_134',
-  'ur:سانپ': 'ur_251',
+  'ur:سانپ': 'ur_233',
   'en:Panda': 'en_135',
-  'ur:پانڈا': 'ur_252',
+  'ur:پانڈا': 'ur_234',
   'en:Kangaroo': 'en_136',
-  'ur:کینگرو': 'ur_253',
   'en:Peacock': 'en_137',
-  'ur:مور': 'ur_254',
   'en:Apple': 'en_138',
-  'ur:سیب': 'ur_255',
   'en:Banana': 'en_139',
-  'ur:کیلا': 'ur_256',
   'en:Orange': 'en_140',
-  'ur:مالٹا': 'ur_257',
   'en:Grapes': 'en_141',
-  'ur:انگور': 'ur_258',
   'en:Mango': 'en_142',
-  'ur:آم': 'ur_259',
   'en:Watermelon': 'en_143',
-  'ur:تربوز': 'ur_260',
   'en:Melon': 'en_144',
-  'ur:خربوزہ': 'ur_261',
+  'ur:خربوزہ': 'ur_235',
   'en:Strawberry': 'en_145',
-  'ur:سٹرابیری': 'ur_262',
+  'ur:سٹرابیری': 'ur_236',
   'en:Guava': 'en_146',
-  'ur:امرود': 'ur_263',
+  'ur:امرود': 'ur_237',
   'en:Pomegranate': 'en_147',
-  'ur:انار': 'ur_264',
+  'ur:انار': 'ur_238',
   'en:Papaya': 'en_148',
-  'ur:پپیتا': 'ur_265',
+  'ur:پپیتا': 'ur_239',
   'en:Pineapple': 'en_149',
-  'ur:انناس': 'ur_266',
+  'ur:انناس': 'ur_240',
   'en:Peach': 'en_150',
-  'ur:آڑو': 'ur_267',
+  'ur:آڑو': 'ur_241',
   'en:Cherry': 'en_151',
-  'ur:چیری': 'ur_268',
+  'ur:چیری': 'ur_242',
   'en:Pear': 'en_152',
-  'ur:ناشپاتی': 'ur_269',
+  'ur:ناشپاتی': 'ur_243',
   'en:Lemon': 'en_153',
-  'ur:لیموں': 'ur_270',
   'en:Coconut': 'en_154',
-  'ur:ناریل': 'ur_271',
+  'ur:ناریل': 'ur_244',
   'en:Carrot': 'en_155',
-  'ur:گاجر': 'ur_272',
+  'ur:گاجر': 'ur_245',
   'en:Potato': 'en_156',
-  'ur:آلو': 'ur_273',
+  'ur:آلو': 'ur_246',
   'en:Tomato': 'en_157',
-  'ur:ٹماٹر': 'ur_274',
+  'ur:ٹماٹر': 'ur_247',
   'en:Cucumber': 'en_158',
-  'ur:کھیرا': 'ur_275',
+  'ur:کھیرا': 'ur_248',
   'en:Onion': 'en_159',
-  'ur:پیاز': 'ur_276',
   'en:Brinjal': 'en_160',
-  'ur:بینگن': 'ur_277',
+  'ur:بینگن': 'ur_249',
   'en:Cauliflower': 'en_161',
-  'ur:پھول گوبھی': 'ur_278',
+  'ur:پھول گوبھی': 'ur_250',
   'en:Cabbage': 'en_162',
-  'ur:بند گوبھی': 'ur_279',
+  'ur:بند گوبھی': 'ur_251',
   'en:Peas': 'en_163',
-  'ur:مٹر': 'ur_280',
+  'ur:مٹر': 'ur_252',
   'en:Spinach': 'en_164',
-  'ur:پالک': 'ur_281',
+  'ur:پالک': 'ur_253',
   'en:Okra': 'en_165',
-  'ur:بھنڈی': 'ur_282',
+  'ur:بھنڈی': 'ur_254',
   'en:Pumpkin': 'en_166',
-  'ur:کدو': 'ur_283',
+  'ur:کدو': 'ur_255',
   'en:Radish': 'en_167',
-  'ur:مولی': 'ur_284',
+  'ur:مولی': 'ur_256',
   'en:Capsicum': 'en_168',
-  'ur:شملہ مرچ': 'ur_285',
+  'ur:شملہ مرچ': 'ur_257',
   'en:Garlic': 'en_169',
-  'ur:لہسن': 'ur_286',
+  'ur:لہسن': 'ur_258',
   'en:Turnip': 'en_170',
-  'ur:شلجم': 'ur_287',
+  'ur:شلجم': 'ur_259',
+  'ur:شاباش': 'ur_260',
 };

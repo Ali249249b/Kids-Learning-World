@@ -5,7 +5,7 @@ import os
 import re
 import sys
 
-VOICES = {'en': 'en-US-AnaNeural', 'ur': 'ur-PK-UzmaNeural'}
+VOICES = {'en': 'en-US-JennyNeural', 'ur': 'ur-PK-UzmaNeural'}
 
 # Single Urdu letters are read by their names.
 LETTERS = dict(zip(
@@ -18,10 +18,14 @@ LETTERS = dict(zip(
 LETTERS['آ'] = 'الف مد آ'
 
 
+# Short vowels help the Urdu voice read these words correctly.
+VOWELS = dict(pair.split('=') for pair in '''کتا=کُتّا بلی=بِلّی الو=اُلُّو اونٹ=اُونٹ چڑیا=چِڑیا خوبانی=خُوبانی عطر=عِطر عقاب=عُقاب ثمر=ثَمَر ثور=ثَور ثعلب=ثَعلَب ظرف=ظَرف ظروف=ظُروف ضعیف=ضَعِیف ضعیفہ=ضَعِیفہ ذرہ=ذَرّہ ذہین=ذَہِین حوض=حَوض شہد=شَہَد صبح=صُبح ورق=وَرَق ہرن=ہِرَن مرغی=مُرغی گھڑی=گھَڑی تتلی=تِتلی ٹماٹر=ٹَماٹَر پتنگ=پَتَنگ کدو=کَدُّو مولی=مُولی لومڑی=لومَڑی ملکہ=مَلِکہ سبز=سَبز'''.split())
+
+
 def spoken(lang, word):
     if lang != 'ur':
-        return word
-    return ' '.join(LETTERS.get(part, part) for part in word.split())
+        return word + '.'
+    return ' '.join(LETTERS.get(p, VOWELS.get(p, p)) for p in word.split()) + '۔'
 
 
 def entries():
@@ -39,7 +43,7 @@ async def make(lang, word, name):
         return
     for attempt in range(1, 5):
         try:
-            voice = edge_tts.Communicate(spoken(lang, word), VOICES[lang], rate='-20%')
+            voice = edge_tts.Communicate(spoken(lang, word), VOICES[lang], rate='-35%')
             await voice.save(path)
             if os.path.getsize(path) > 0:
                 return
