@@ -1,0 +1,51 @@
+name: Find pictures (temporary)
+on:
+  push:
+    branches: [tmp-kameez]
+permissions:
+  contents: write
+jobs:
+  find:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download candidates from Wikimedia Commons
+        run: |
+          cat > "$RUNNER_TEMP/find.py" <<'PY'
+          import json, os, time, urllib.parse, urllib.request
+          UA = {'User-Agent': 'KidsLearningWorld/1.0 (https://github.com/Ali249249b/Kids-Learning-World)'}
+          def get(url):
+              return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60).read()
+          os.makedirs('candidates', exist_ok=True)
+          found = []
+          for query in ['kurta garment', 'kameez', 'shalwar kameez dress', 'kurta mannequin']:
+              q = urllib.parse.urlencode({'action': 'query', 'format': 'json', 'generator': 'search',
+                  'gsrsearch': query + ' filetype:bitmap', 'gsrnamespace': 6, 'gsrlimit': 8,
+                  'prop': 'imageinfo', 'iiprop': 'url|extmetadata', 'iiurlwidth': 500})
+              pages = json.loads(get('https://commons.wikimedia.org/w/api.php?' + q)).get('query', {}).get('pages', {})
+              for p in pages.values():
+                  info = p['imageinfo'][0]
+                  meta = info.get('extmetadata', {})
+                  title = p['title'][5:]
+                  if any(f['title'] == title for f in found):
+                      continue
+                  try:
+                      data = get(info['thumburl'])
+                  except Exception as e:
+                      print(title, e)
+                      continue
+                  name = f'c{len(found):02d}'
+                  open(f'candidates/{name}.jpg', 'wb').write(data)
+                  found.append({'file': name, 'title': title,
+                      'author': meta.get('Artist', {}).get('value', ''),
+                      'license': meta.get('LicenseShortName', {}).get('value', ''),
+                      'url': info['descriptionurl']})
+                  time.sleep(1)
+          json.dump(found, open('candidates/list.json', 'w'), ensure_ascii=False, indent=1)
+          PY
+          python3 "$RUNNER_TEMP/find.py"
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add candidates
+          git commit -m "Picture candidates"
+          git push
