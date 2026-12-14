@@ -1116,7 +1116,7 @@ const categories = <LearningCategory>[
       LearningItem('chandelier', '', 'ف سے فانوس', 1),
       LearningItem('pen', '', 'ق سے قلم', 1),
       LearningItem('scissors', '', 'ق سے قینچی', 1),
-      LearningItem('shirt', '', 'ق سے قمیض', 1),
+      LearningItem('kameez', '', 'ق سے قمیض', 1),
       LearningItem('book', '', 'ک سے کتاب', 1),
       LearningItem('dog', '', 'ک سے کتا', 1),
       LearningItem('chair', '', 'ک سے کرسی', 1),
