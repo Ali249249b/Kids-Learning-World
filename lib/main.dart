@@ -1298,7 +1298,10 @@ class CategoryPage extends StatelessWidget {
       appBar: AppBar(
         title: Text(category.english),
       ),
-      body: CustomScrollView(
+      // The Urdu alphabet starts from the right.
+      body: Directionality(
+        textDirection: _isUrduPage ? TextDirection.rtl : TextDirection.ltr,
+        child: CustomScrollView(
         slivers: [
           SliverToBoxAdapter(
             child: Padding(
@@ -1321,11 +1324,7 @@ class CategoryPage extends StatelessWidget {
               10,
               16 + MediaQuery.of(context).padding.bottom,
             ),
-            // The Urdu alphabet starts from the right.
-            sliver: Directionality(
-              textDirection:
-                  _isUrduPage ? TextDirection.rtl : TextDirection.ltr,
-              child: SliverGrid(
+            sliver: SliverGrid(
                 gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: _isAlphabet ? 3 : 2,
                   mainAxisSpacing: 12,
@@ -1351,9 +1350,9 @@ class CategoryPage extends StatelessWidget {
                       : category.items.length,
                 ),
               ),
-            ),
           ),
         ],
+      ),
       ),
     );
   }
