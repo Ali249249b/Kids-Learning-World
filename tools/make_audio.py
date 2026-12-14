@@ -8,7 +8,7 @@ import sys
 # English uses an edge-tts voice. Urdu uses the Fasih voice (Piper model,
 # run with sherpa-onnx); FASIH_DIR points to the unpacked model.
 ENGLISH_VOICE = 'en-US-JennyNeural'
-FASIH_SPEED = 0.85  # a little slower, for children
+FASIH_SPEED = 0.7  # slow and clear, for children
 
 # Single Urdu letters are read by their names.
 LETTERS = dict(zip(
