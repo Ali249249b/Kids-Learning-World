@@ -29,6 +29,25 @@ jobs:
       - name: Generate Android Project
         run: flutter create --platforms=android --project-name kids_learning_world --org com.kidslearningworld .
 
+      - name: Configure Android 8 to 16 support
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          candidates = [Path('android/app/build.gradle.kts'), Path('android/app/build.gradle')]
+          gradle = next((p for p in candidates if p.exists()), None)
+          if gradle is None:
+              raise SystemExit('Android app Gradle file was not generated')
+          source = gradle.read_text()
+          source, n_compile = re.subn(r'compileSdk\\s*=\\s*[^\\n]+', 'compileSdk = 36', source, count=1)
+          source, n_min = re.subn(r'minSdk\\s*=\\s*[^\\n]+', 'minSdk = 26', source, count=1)
+          source, n_target = re.subn(r'targetSdk\\s*=\\s*[^\\n]+', 'targetSdk = 36', source, count=1)
+          if not (n_compile and n_min and n_target):
+              raise SystemExit(f'Could not safely set SDK levels: compile={n_compile}, min={n_min}, target={n_target}')
+          gradle.write_text(source)
+          print(f'Configured {gradle}: minSdk 26, compileSdk 36, targetSdk 36')
+          PY
+
       - name: Allow Text-to-Speech on Android 11+
         run: |
           MANIFEST=android/app/src/main/AndroidManifest.xml
