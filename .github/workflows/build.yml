@@ -39,9 +39,9 @@ jobs:
           if gradle is None:
               raise SystemExit('Android app Gradle file was not generated')
           source = gradle.read_text()
-          source, n_compile = re.subn(r'compileSdk\\s*=\\s*[^\\n]+', 'compileSdk = 36', source, count=1)
-          source, n_min = re.subn(r'minSdk\\s*=\\s*[^\\n]+', 'minSdk = 26', source, count=1)
-          source, n_target = re.subn(r'targetSdk\\s*=\\s*[^\\n]+', 'targetSdk = 36', source, count=1)
+          source, n_compile = re.subn(r'compileSdk\s*=\s*[^\n]+', 'compileSdk = 36', source, count=1)
+          source, n_min = re.subn(r'minSdk\s*=\s*[^\n]+', 'minSdk = 26', source, count=1)
+          source, n_target = re.subn(r'targetSdk\s*=\s*[^\n]+', 'targetSdk = 36', source, count=1)
           if not (n_compile and n_min and n_target):
               raise SystemExit(f'Could not safely set SDK levels: compile={n_compile}, min={n_min}, target={n_target}')
           gradle.write_text(source)
