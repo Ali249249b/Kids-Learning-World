@@ -402,51 +402,62 @@ class WordPicture extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final count = int.tryParse(item.image);
-    if (count != null) {
-      return FittedBox(
-        child: SizedBox(
-          width: 200,
-          height: 200,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
-                '$count',
-                style: const TextStyle(
-                  fontSize: 70,
-                  height: 1.1,
-                  fontWeight: FontWeight.w900,
-                  color: Color(0xFF01579B),
-                ),
-              ),
-              Wrap(
-                alignment: WrapAlignment.center,
-                spacing: 3,
-                runSpacing: 3,
-                children: List.generate(
-                  count,
-                  (_) => ClipOval(
-                    child: Image.asset(
-                      picturePath(countingPictures[number - 1], 1),
-                      width: count > 10 ? 26 : 36,
-                      height: count > 10 ? 26 : 36,
-                      cacheWidth: 120,
-                      fit: BoxFit.cover,
+    final Widget picture = count != null
+        ? FittedBox(
+            child: SizedBox(
+              width: 200,
+              height: 200,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    '$count',
+                    style: const TextStyle(
+                      fontSize: 70,
+                      height: 1.1,
+                      fontWeight: FontWeight.w900,
+                      color: Color(0xFF01579B),
                     ),
                   ),
-                ),
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 3,
+                    runSpacing: 3,
+                    children: List.generate(
+                      count,
+                      (_) => ClipOval(
+                        child: Image.asset(
+                          picturePath(countingPictures[number - 1], 1),
+                          width: count > 10 ? 26 : 36,
+                          height: count > 10 ? 26 : 36,
+                          cacheWidth: 120,
+                          fit: BoxFit.cover,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            ],
-          ),
-        ),
-      );
-    }
-    return Image.asset(
-      picturePath(item.image, number),
-      fit: fit,
-      width: double.infinity,
-      height: double.infinity,
-      cacheWidth: 500,
+            ),
+          )
+        : Image.asset(
+            picturePath(item.image, number),
+            fit: fit,
+            width: double.infinity,
+            height: double.infinity,
+            cacheWidth: 500,
+          );
+
+    // Every learning picture enters with a gentle scale-and-fade animation.
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: 0.90, end: 1.0),
+      duration: const Duration(milliseconds: 520),
+      curve: Curves.easeOutBack,
+      builder: (context, value, child) => Opacity(
+        opacity: value.clamp(0.0, 1.0),
+        child: Transform.scale(scale: value, child: child),
+      ),
+      child: picture,
     );
   }
 }
@@ -912,14 +923,35 @@ class KidsLearningWorldApp extends StatelessWidget {
       title: 'Kids Learning World',
       theme: ThemeData(
         useMaterial3: true,
+        fontFamily: 'Roboto',
         colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF0288D1),
+          seedColor: const Color(0xFF087E8B),
+          brightness: Brightness.light,
+          surface: const Color(0xFFF7FBFC),
         ),
-        scaffoldBackgroundColor: const Color(0xFFE1F5FE),
+        scaffoldBackgroundColor: const Color(0xFFF3F8FA),
         appBarTheme: const AppBarTheme(
-          backgroundColor: Color(0xFF0277BD),
-          foregroundColor: Colors.white,
-          centerTitle: true,
+          backgroundColor: Color(0xFFF3F8FA),
+          foregroundColor: Color(0xFF12343B),
+          centerTitle: false,
+          elevation: 0,
+          scrolledUnderElevation: 1,
+        ),
+        cardTheme: CardThemeData(
+          color: Colors.white,
+          elevation: 2,
+          shadowColor: Color(0x160B3440),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.all(Radius.circular(22)),
+          ),
+        ),
+        filledButtonTheme: FilledButtonThemeData(
+          style: FilledButton.styleFrom(
+            minimumSize: const Size(48, 50),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+          ),
         ),
       ),
       home: const HomePage(),
@@ -1561,26 +1593,46 @@ class CategoryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: category.color,
-      borderRadius: BorderRadius.circular(22),
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      elevation: 2,
+      shadowColor: const Color(0x180B3440),
       child: InkWell(
         borderRadius: BorderRadius.circular(22),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(13),
+          padding: const EdgeInsets.all(12),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Expanded(child: Center(child: categoryPicture(category))),
-              const SizedBox(height: 6),
+              Expanded(
+                child: Container(
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    color: category.color.withOpacity(0.55),
+                    borderRadius: BorderRadius.circular(17),
+                  ),
+                  child: Center(
+                    child: TweenAnimationBuilder<double>(
+                      tween: Tween(begin: 0.88, end: 1.0),
+                      duration: const Duration(milliseconds: 650),
+                      curve: Curves.easeOutBack,
+                      builder: (context, scale, child) =>
+                          Transform.scale(scale: scale, child: child),
+                      child: categoryPicture(category),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 9),
               Text(
                 category.english,
                 textAlign: TextAlign.center,
+                maxLines: 2,
                 style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 14,
-                  color: Color(0xFF01579B),
+                  fontWeight: FontWeight.w800,
+                  fontSize: 13,
+                  color: Color(0xFF24464D),
                 ),
               ),
               const SizedBox(height: 3),
@@ -1588,10 +1640,11 @@ class CategoryCard extends StatelessWidget {
                 category.urdu,
                 textAlign: TextAlign.center,
                 textDirection: TextDirection.rtl,
+                maxLines: 1,
                 style: const TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.w900,
-                  color: Colors.black87,
+                  color: Color(0xFF12343B),
                 ),
               ),
             ],
