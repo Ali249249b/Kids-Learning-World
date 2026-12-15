@@ -4,6 +4,8 @@ import asyncio
 import os
 import re
 import sys
+import wave
+from array import array
 
 # English uses an edge-tts voice. Urdu uses the Fasih voice (Piper model,
 # run with sherpa-onnx); FASIH_DIR points to the unpacked model.
@@ -68,6 +70,17 @@ async def speak(lang, word, path):
         await voice.save(path)
 
 
+def has_sound(path):
+    """False when a wav file is too short or silent to be heard."""
+    if not path.endswith('.wav'):
+        return True
+    with wave.open(path, 'rb') as wav:
+        seconds = wav.getnframes() / wav.getframerate()
+        samples = array('h', wav.readframes(wav.getnframes()))
+    peak = max((abs(x) for x in samples), default=0)
+    return seconds >= 0.3 and peak >= 1000
+
+
 async def make(lang, word, name):
     path = f"assets/audio/{name}.{'wav' if lang == 'ur' else 'mp3'}"
     # A recording you uploaded yourself is kept.
@@ -77,6 +90,10 @@ async def make(lang, word, name):
         try:
             await speak(lang, word, path)
             if os.path.getsize(path) > 0:
+                if not has_sound(path):
+                    # The app then uses the phone's own voice for this text.
+                    print(f'{name}: WARNING silent or too short, file removed')
+                    os.remove(path)
                 return
         except Exception as error:
             print(f'{name}: attempt {attempt} failed: {error}')

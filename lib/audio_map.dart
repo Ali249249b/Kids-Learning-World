@@ -614,6 +614,4 @@ const audioFiles = <String, String>{
   'ur:ہاتھ': 'ur_388',
   'ur:ٹانگ': 'ur_389',
   'ur:پاؤں': 'ur_390',
-  'ur:کہاں ہے': 'ur_391',
-  'ur:سیب کہاں ہیں': 'ur_392',
 };
