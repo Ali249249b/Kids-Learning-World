@@ -2,172 +2,619 @@
 ہر لائن کا جملہ ریکارڈ کریں اور فائل کا نام بائیں طرف والا رکھیں (مثلاً ur_001.m4a)۔
 فائلیں mp3 ، m4a یا wav ہو سکتی ہیں۔
 
-== English Alphabet ==
-en_001  ←  A for Apple
-ur_001  ←  A سے Apple - سیب
-en_002  ←  B for Ball
-ur_002  ←  B سے Ball - گیند
-en_003  ←  C for Cat
-ur_003  ←  C سے Cat - بلی
-en_004  ←  D for Dog
-ur_004  ←  D سے Dog - کتا
-en_005  ←  E for Egg
-ur_005  ←  E سے Egg - انڈا
-en_006  ←  F for Fish
-ur_006  ←  F سے Fish - مچھلی
-en_007  ←  G for Grapes
-ur_007  ←  G سے Grapes - انگور
-en_008  ←  H for House
-ur_008  ←  H سے House - گھر
-en_009  ←  I for Ice cream
-ur_009  ←  I سے Ice cream - آئس کریم
-en_010  ←  J for Juice
-ur_010  ←  J سے Juice - جوس
-en_011  ←  K for Kite
-ur_011  ←  K سے Kite - پتنگ
-en_012  ←  L for Lion
-ur_012  ←  L سے Lion - شیر
-en_013  ←  M for Mango
-ur_013  ←  M سے Mango - آم
-en_014  ←  N for Nose
-ur_014  ←  N سے Nose - ناک
-en_015  ←  O for Orange
-ur_015  ←  O سے Orange - مالٹا
-en_016  ←  P for Parrot
-ur_016  ←  P سے Parrot - طوطا
-en_017  ←  Q for Queen
-ur_017  ←  Q سے Queen - ملکہ
-en_018  ←  R for Rabbit
-ur_018  ←  R سے Rabbit - خرگوش
-en_019  ←  S for Sun
-ur_019  ←  S سے Sun - سورج
-en_020  ←  T for Tree
-ur_020  ←  T سے Tree - درخت
-en_021  ←  U for Umbrella
-ur_021  ←  U سے Umbrella - چھتری
-en_022  ←  V for Van
-ur_022  ←  V سے Van - وین
-en_023  ←  W for Watch
-ur_023  ←  W سے Watch - گھڑی
-en_024  ←  X for Xylophone
-ur_024  ←  X سے Xylophone - زائلوفون
-en_025  ←  Y for Yak
-ur_025  ←  Y سے Yak - یاک
-en_026  ←  Z for Zebra
-ur_026  ←  Z سے Zebra - زیبرا
-
-== Urdu Alphabet ==
-ur_027  ←  ا سے اونٹ
-ur_028  ←  ب سے بطخ
-ur_029  ←  پ سے پہاڑ
-ur_030  ←  ت سے تتلی
-ur_031  ←  ٹ سے ٹماٹر
-ur_032  ←  ث سے ثمر
-ur_033  ←  ج سے جہاز
-ur_034  ←  چ سے چاند
-ur_035  ←  ح سے حلوہ
-ur_036  ←  خ سے خرگوش
-ur_037  ←  د سے دروازہ
-ur_038  ←  ڈ سے ڈبہ
-ur_039  ←  ذ سے ذرہ
-ur_040  ←  ر سے ریل
-ur_041  ←  گھوڑا میں ڑ
-ur_042  ←  ز سے زرافہ
-ur_043  ←  ژ سے ژالہ
-ur_044  ←  س سے سیب
-ur_045  ←  ش سے شیر
-ur_046  ←  ص سے صابن
-ur_047  ←  ض سے ضعیف
-ur_048  ←  ط سے طوطا
-ur_049  ←  ظ سے ظروف
-ur_050  ←  ع سے عینک
-ur_051  ←  غ سے غبارہ
-ur_052  ←  ف سے فاختہ
-ur_053  ←  ق سے قلم
-ur_054  ←  ک سے کتاب
-ur_055  ←  گ سے گائے
-ur_056  ←  ل سے لیموں
-ur_057  ←  م سے مچھلی
-ur_058  ←  ن سے ناریل
-ur_059  ←  و سے ورق
-ur_060  ←  ہ سے ہاتھی
-ur_061  ←  گھڑی میں ھ
-ur_062  ←  مائیک میں ء
-ur_063  ←  ی سے یکہ
-ur_064  ←  کیلے میں ے
-
-== Numbers ==
-en_027  ←  One
-ur_065  ←  ایک
-en_028  ←  Two
-ur_066  ←  دو
-en_029  ←  Three
-ur_067  ←  تین
-en_030  ←  Four
-ur_068  ←  چار
-en_031  ←  Five
-ur_069  ←  پانچ
-en_032  ←  Six
-ur_070  ←  چھ
-en_033  ←  Seven
-ur_071  ←  سات
-en_034  ←  Eight
-ur_072  ←  آٹھ
-en_035  ←  Nine
-ur_073  ←  نو
-en_036  ←  Ten
-ur_074  ←  دس
-
-== Colors & Shapes ==
-en_037  ←  Red
-ur_075  ←  لال
-en_038  ←  Blue
-ur_076  ←  نیلا
-en_039  ←  Green
-ur_077  ←  سبز
-en_040  ←  Yellow
-ur_078  ←  پیلا
-en_041  ←  Square
-ur_079  ←  مربع
-en_042  ←  Triangle
-ur_080  ←  مثلث
-en_043  ←  Circle
-ur_081  ←  دائرہ
-en_044  ←  Star
-ur_082  ←  ستارہ
-
-== Animals & Birds ==
-en_045  ←  Lion
-ur_083  ←  شیر
-en_046  ←  Elephant
-ur_084  ←  ہاتھی
-en_047  ←  Cat
-ur_085  ←  بلی
-en_048  ←  Dog
-ur_086  ←  کتا
-en_049  ←  Bird
-ur_087  ←  پرندہ
-en_050  ←  Parrot
-ur_088  ←  طوطا
-en_051  ←  Duck
-ur_089  ←  بطخ
-en_052  ←  Rabbit
-ur_090  ←  خرگوش
-
-== Fruits & Vegetables ==
-en_053  ←  Apple
-ur_091  ←  سیب
-en_054  ←  Banana
-ur_092  ←  کیلا
-en_055  ←  Orange
-ur_093  ←  مالٹا
-en_056  ←  Grapes
-ur_094  ←  انگور
-en_057  ←  Carrot
-ur_095  ←  گاجر
-en_058  ←  Potato
-ur_096  ←  آلو
-en_059  ←  Tomato
-ur_097  ←  ٹماٹر
-en_060  ←  Cucumber
-ur_098  ←  کھیرا
+en_001  ←  A
+en_002  ←  A for Apple
+en_003  ←  A for Aunt
+en_004  ←  A for Apron
+en_005  ←  B
+en_006  ←  B for Ball
+en_007  ←  B for Banana
+en_008  ←  B for Bus
+en_009  ←  C
+en_010  ←  C for Cat
+en_011  ←  C for Cup
+en_012  ←  C for Car
+en_013  ←  D
+en_014  ←  D for Dog
+en_015  ←  D for Duck
+en_016  ←  D for Door
+en_017  ←  E
+en_018  ←  E for Egg
+en_019  ←  E for Elephant
+en_020  ←  E for Eye
+en_021  ←  F
+en_022  ←  F for Fish
+en_023  ←  F for Frog
+en_024  ←  F for Flower
+en_025  ←  G
+en_026  ←  G for Grapes
+en_027  ←  G for Goat
+en_028  ←  G for Giraffe
+en_029  ←  H
+en_030  ←  H for House
+en_031  ←  H for Hen
+en_032  ←  H for Horse
+en_033  ←  I
+en_034  ←  I for Ice cream
+en_035  ←  I for Igloo
+en_036  ←  I for Iron
+en_037  ←  J
+en_038  ←  J for Juice
+en_039  ←  J for Jug
+en_040  ←  J for Jeep
+en_041  ←  K
+en_042  ←  K for Kite
+en_043  ←  K for Key
+en_044  ←  K for Kangaroo
+en_045  ←  L
+en_046  ←  L for Lion
+en_047  ←  L for Lemon
+en_048  ←  L for Lock
+en_049  ←  M
+en_050  ←  M for Mango
+en_051  ←  M for Monkey
+en_052  ←  M for Moon
+en_053  ←  N
+en_054  ←  N for Nose
+en_055  ←  N for Nest
+en_056  ←  N for Net
+en_057  ←  O
+en_058  ←  O for Orange
+en_059  ←  O for Owl
+en_060  ←  O for Onion
+en_061  ←  P
+en_062  ←  P for Parrot
+en_063  ←  P for Peacock
+en_064  ←  P for Pen
+en_065  ←  Q
+en_066  ←  Q for Queen
+en_067  ←  Q for Quail
+en_068  ←  Q for Quilt
+en_069  ←  R
+en_070  ←  R for Rabbit
+en_071  ←  R for Rose
+en_072  ←  R for Ring
+en_073  ←  S
+en_074  ←  S for Sun
+en_075  ←  S for Star
+en_076  ←  S for Ship
+en_077  ←  T
+en_078  ←  T for Tree
+en_079  ←  T for Tiger
+en_080  ←  T for Train
+en_081  ←  U
+en_082  ←  U for Umbrella
+en_083  ←  U for Uncle
+en_084  ←  U for Unicycle
+en_085  ←  V
+en_086  ←  V for Van
+en_087  ←  V for Violin
+en_088  ←  V for Vegetables
+en_089  ←  W
+en_090  ←  W for Watch
+en_091  ←  W for Watermelon
+en_092  ←  W for Wheel
+en_093  ←  X
+en_094  ←  X for Xylophone
+en_095  ←  X for X-ray
+en_096  ←  X for Fox
+en_097  ←  Y
+en_098  ←  Y for Yak
+en_099  ←  Y for Yacht
+en_100  ←  Y for Yellow
+en_101  ←  Z
+en_102  ←  Z for Zebra
+en_103  ←  Z for Zoo
+en_104  ←  Z for Zero
+en_105  ←  Circle
+en_106  ←  Square
+en_107  ←  Triangle
+en_108  ←  Red
+en_109  ←  Blue
+en_110  ←  Yellow
+en_111  ←  Green
+en_112  ←  Orange
+en_113  ←  Purple
+en_114  ←  Pink
+en_115  ←  Black
+en_116  ←  White
+en_117  ←  Mother
+en_118  ←  Father
+en_119  ←  Sister
+en_120  ←  Brother
+en_121  ←  Grandmother
+en_122  ←  Grandfather
+en_123  ←  Rose
+en_124  ←  Sunflower
+en_125  ←  Lotus
+en_126  ←  Marigold
+en_127  ←  Tulip
+en_128  ←  Jasmine
+en_129  ←  Apple
+en_130  ←  Banana
+en_131  ←  Grapes
+en_132  ←  Mango
+en_133  ←  Watermelon
+en_134  ←  Melon
+en_135  ←  Strawberry
+en_136  ←  Guava
+en_137  ←  Pomegranate
+en_138  ←  Papaya
+en_139  ←  Pineapple
+en_140  ←  Peach
+en_141  ←  Cherry
+en_142  ←  Pear
+en_143  ←  Lemon
+en_144  ←  Coconut
+en_145  ←  Carrot
+en_146  ←  Potato
+en_147  ←  Tomato
+en_148  ←  Cucumber
+en_149  ←  Onion
+en_150  ←  Brinjal
+en_151  ←  Cauliflower
+en_152  ←  Cabbage
+en_153  ←  Peas
+en_154  ←  Spinach
+en_155  ←  Okra
+en_156  ←  Pumpkin
+en_157  ←  Radish
+en_158  ←  Capsicum
+en_159  ←  Garlic
+en_160  ←  Turnip
+en_161  ←  Cat
+en_162  ←  Dog
+en_163  ←  Rabbit
+en_164  ←  Parrot
+en_165  ←  Pigeon
+en_166  ←  Bird
+en_167  ←  Hen
+en_168  ←  Duck
+en_169  ←  Goat
+en_170  ←  Sheep
+en_171  ←  Cow
+en_172  ←  Buffalo
+en_173  ←  Horse
+en_174  ←  Donkey
+en_175  ←  Camel
+en_176  ←  Fish
+en_177  ←  Lion
+en_178  ←  Tiger
+en_179  ←  Elephant
+en_180  ←  Giraffe
+en_181  ←  Zebra
+en_182  ←  Bear
+en_183  ←  Monkey
+en_184  ←  Wolf
+en_185  ←  Fox
+en_186  ←  Deer
+en_187  ←  Crocodile
+en_188  ←  Snake
+en_189  ←  Panda
+en_190  ←  Kangaroo
+en_191  ←  Peacock
+en_192  ←  One
+en_193  ←  Two
+en_194  ←  Three
+en_195  ←  Four
+en_196  ←  Five
+en_197  ←  Six
+en_198  ←  Seven
+en_199  ←  Eight
+en_200  ←  Nine
+en_201  ←  Ten
+en_202  ←  Eleven
+en_203  ←  Twelve
+en_204  ←  Thirteen
+en_205  ←  Fourteen
+en_206  ←  Fifteen
+en_207  ←  Sixteen
+en_208  ←  Seventeen
+en_209  ←  Eighteen
+en_210  ←  Nineteen
+en_211  ←  Twenty
+en_212  ←  Hair
+en_213  ←  Head
+en_214  ←  Eye
+en_215  ←  Ear
+en_216  ←  Nose
+en_217  ←  Mouth
+en_218  ←  Tummy
+en_219  ←  Arm
+en_220  ←  Hand
+en_221  ←  Leg
+en_222  ←  Foot
+en_223  ←  Capital
+en_224  ←  small
+ur_001  ←  سیب
+ur_002  ←  آنٹی
+ur_003  ←  ایپرن
+ur_004  ←  گیند
+ur_005  ←  کیلا
+ur_006  ←  بس
+ur_007  ←  بلی
+ur_008  ←  کپ
+ur_009  ←  کار
+ur_010  ←  کتا
+ur_011  ←  بطخ
+ur_012  ←  دروازہ
+ur_013  ←  انڈا
+ur_014  ←  ہاتھی
+ur_015  ←  آنکھ
+ur_016  ←  مچھلی
+ur_017  ←  مینڈک
+ur_018  ←  پھول
+ur_019  ←  انگور
+ur_020  ←  بکری
+ur_021  ←  زرافہ
+ur_022  ←  گھر
+ur_023  ←  مرغی
+ur_024  ←  گھوڑا
+ur_025  ←  آئس کریم
+ur_026  ←  برف کا گھر
+ur_027  ←  استری
+ur_028  ←  جوس
+ur_029  ←  جگ
+ur_030  ←  جیپ
+ur_031  ←  پتنگ
+ur_032  ←  چابی
+ur_033  ←  کینگرو
+ur_034  ←  شیر
+ur_035  ←  لیموں
+ur_036  ←  تالا
+ur_037  ←  آم
+ur_038  ←  بندر
+ur_039  ←  چاند
+ur_040  ←  ناک
+ur_041  ←  گھونسلا
+ur_042  ←  جال
+ur_043  ←  مالٹا
+ur_044  ←  الو
+ur_045  ←  پیاز
+ur_046  ←  طوطا
+ur_047  ←  مور
+ur_048  ←  قلم
+ur_049  ←  ملکہ
+ur_050  ←  بٹیر
+ur_051  ←  رضائی
+ur_052  ←  خرگوش
+ur_053  ←  گلاب
+ur_054  ←  انگوٹھی
+ur_055  ←  سورج
+ur_056  ←  ستارہ
+ur_057  ←  بحری جہاز
+ur_058  ←  درخت
+ur_059  ←  باگھ
+ur_060  ←  ریل گاڑی
+ur_061  ←  چھتری
+ur_062  ←  انکل
+ur_063  ←  ایک پہیہ سائیکل
+ur_064  ←  وین
+ur_065  ←  وائلن
+ur_066  ←  سبزیاں
+ur_067  ←  گھڑی
+ur_068  ←  تربوز
+ur_069  ←  پہیہ
+ur_070  ←  زائلوفون
+ur_071  ←  ایکسرے
+ur_072  ←  لومڑی
+ur_073  ←  یاک
+ur_074  ←  کشتی
+ur_075  ←  پیلا
+ur_076  ←  زیبرا
+ur_077  ←  چڑیا گھر
+ur_078  ←  صفر
+ur_079  ←  آ
+ur_080  ←  آ سے آم
+ur_081  ←  آ سے آلو
+ur_082  ←  آلو
+ur_083  ←  آ سے آنکھ
+ur_084  ←  ا
+ur_085  ←  ا سے انار
+ur_086  ←  انار
+ur_087  ←  ا سے اونٹ
+ur_088  ←  اونٹ
+ur_089  ←  ا سے انڈا
+ur_090  ←  ب
+ur_091  ←  ب سے بلی
+ur_092  ←  ب سے بطخ
+ur_093  ←  ب سے بکری
+ur_094  ←  پ
+ur_095  ←  پ سے پہاڑ
+ur_096  ←  پہاڑ
+ur_097  ←  پ سے پتنگ
+ur_098  ←  پ سے پنکھا
+ur_099  ←  پنکھا
+ur_100  ←  ت
+ur_101  ←  ت سے تتلی
+ur_102  ←  تتلی
+ur_103  ←  ت سے تربوز
+ur_104  ←  ت سے تالا
+ur_105  ←  ٹ
+ur_106  ←  ٹ سے ٹماٹر
+ur_107  ←  ٹماٹر
+ur_108  ←  ٹ سے ٹوپی
+ur_109  ←  ٹوپی
+ur_110  ←  ٹ سے ٹرک
+ur_111  ←  ٹرک
+ur_112  ←  ث
+ur_113  ←  ث سے ثمر
+ur_114  ←  ثمر
+ur_115  ←  مثلث میں ث
+ur_116  ←  مثلث
+ur_117  ←  ث سے ثریا
+ur_118  ←  ثریا
+ur_119  ←  ج
+ur_120  ←  ج سے جہاز
+ur_121  ←  جہاز
+ur_122  ←  ج سے جوتا
+ur_123  ←  جوتا
+ur_124  ←  ج سے جگ
+ur_125  ←  چ
+ur_126  ←  چ سے چاند
+ur_127  ←  چ سے چڑیا
+ur_128  ←  چڑیا
+ur_129  ←  چ سے چابی
+ur_130  ←  ح
+ur_131  ←  ح سے حویلی
+ur_132  ←  حویلی
+ur_133  ←  ح سے حجاب
+ur_134  ←  حجاب
+ur_135  ←  ح سے حاجی
+ur_136  ←  حاجی
+ur_137  ←  خ
+ur_138  ←  خ سے خرگوش
+ur_139  ←  خ سے خربوزہ
+ur_140  ←  خربوزہ
+ur_141  ←  خ سے خوبانی
+ur_142  ←  خوبانی
+ur_143  ←  د
+ur_144  ←  د سے دروازہ
+ur_145  ←  د سے درخت
+ur_146  ←  د سے دودھ
+ur_147  ←  دودھ
+ur_148  ←  ڈ
+ur_149  ←  ڈ سے ڈبل روٹی
+ur_150  ←  ڈبل روٹی
+ur_151  ←  ڈ سے ڈول
+ur_152  ←  ڈول
+ur_153  ←  ڈ سے ڈولفن
+ur_154  ←  ڈولفن
+ur_155  ←  ذ
+ur_156  ←  ذ سے ذرہ
+ur_157  ←  ذرہ
+ur_158  ←  ذ سے ذہین
+ur_159  ←  ذہین
+ur_160  ←  ذ سے ذائقہ
+ur_161  ←  ذائقہ
+ur_162  ←  ر
+ur_163  ←  ر سے ریل
+ur_164  ←  ریل
+ur_165  ←  ر سے روٹی
+ur_166  ←  روٹی
+ur_167  ←  ر سے ریچھ
+ur_168  ←  ریچھ
+ur_169  ←  ڑ
+ur_170  ←  گھوڑا میں ڑ
+ur_171  ←  پہاڑ میں ڑ
+ur_172  ←  جھاڑو میں ڑ
+ur_173  ←  جھاڑو
+ur_174  ←  ز
+ur_175  ←  ز سے زرافہ
+ur_176  ←  ز سے زیبرا
+ur_177  ←  ز سے زنجیر
+ur_178  ←  زنجیر
+ur_179  ←  ژ
+ur_180  ←  ژ سے ژالہ
+ur_181  ←  ژالہ
+ur_182  ←  اژدہا میں ژ
+ur_183  ←  اژدہا
+ur_184  ←  ٹیلی ویژن میں ژ
+ur_185  ←  ٹیلی ویژن
+ur_186  ←  س
+ur_187  ←  س سے سیب
+ur_188  ←  س سے سورج
+ur_189  ←  س سے سائیکل
+ur_190  ←  سائیکل
+ur_191  ←  ش
+ur_192  ←  ش سے شیر
+ur_193  ←  ش سے شلجم
+ur_194  ←  شلجم
+ur_195  ←  ش سے شہد
+ur_196  ←  شہد
+ur_197  ←  ص
+ur_198  ←  ص سے صوفہ
+ur_199  ←  صوفہ
+ur_200  ←  ص سے صراحی
+ur_201  ←  صراحی
+ur_202  ←  ص سے صفر
+ur_203  ←  ض
+ur_204  ←  ض سے ضرب
+ur_205  ←  ضرب
+ur_206  ←  حوض میں ض
+ur_207  ←  حوض
+ur_208  ←  وضو میں ض
+ur_209  ←  وضو
+ur_210  ←  ط
+ur_211  ←  ط سے طوطا
+ur_212  ←  ط سے طبلہ
+ur_213  ←  طبلہ
+ur_214  ←  ط سے طیارہ
+ur_215  ←  طیارہ
+ur_216  ←  ظ
+ur_217  ←  ظ سے ظہر
+ur_218  ←  ظہر
+ur_219  ←  محافظ میں ظ
+ur_220  ←  محافظ
+ur_221  ←  منظر میں ظ
+ur_222  ←  منظر
+ur_223  ←  ع
+ur_224  ←  ع سے عینک
+ur_225  ←  عینک
+ur_226  ←  ع سے عقاب
+ur_227  ←  عقاب
+ur_228  ←  ع سے عطر
+ur_229  ←  عطر
+ur_230  ←  غ
+ur_231  ←  غ سے غبارہ
+ur_232  ←  غبارہ
+ur_233  ←  غ سے غار
+ur_234  ←  غار
+ur_235  ←  غ سے غالیچہ
+ur_236  ←  غالیچہ
+ur_237  ←  ف
+ur_238  ←  ف سے فاختہ
+ur_239  ←  فاختہ
+ur_240  ←  ف سے فوارہ
+ur_241  ←  فوارہ
+ur_242  ←  ف سے فانوس
+ur_243  ←  فانوس
+ur_244  ←  ق
+ur_245  ←  ق سے قلم
+ur_246  ←  ق سے قینچی
+ur_247  ←  قینچی
+ur_248  ←  ق سے قمیض
+ur_249  ←  قمیض
+ur_250  ←  ک
+ur_251  ←  ک سے کتاب
+ur_252  ←  کتاب
+ur_253  ←  ک سے کتا
+ur_254  ←  ک سے کرسی
+ur_255  ←  کرسی
+ur_256  ←  گ
+ur_257  ←  گ سے گائے
+ur_258  ←  گائے
+ur_259  ←  گ سے گاجر
+ur_260  ←  گاجر
+ur_261  ←  گ سے گلاب
+ur_262  ←  ل
+ur_263  ←  ل سے لیموں
+ur_264  ←  ل سے لڈو
+ur_265  ←  لڈو
+ur_266  ←  ل سے لٹو
+ur_267  ←  لٹو
+ur_268  ←  م
+ur_269  ←  م سے مچھلی
+ur_270  ←  م سے مور
+ur_271  ←  م سے مرغی
+ur_272  ←  ن
+ur_273  ←  ن سے ناریل
+ur_274  ←  ناریل
+ur_275  ←  ن سے ناؤ
+ur_276  ←  ناؤ
+ur_277  ←  ن سے ناک
+ur_278  ←  و
+ur_279  ←  و سے ورق
+ur_280  ←  ورق
+ur_281  ←  و سے وین
+ur_282  ←  و سے وہیل
+ur_283  ←  وہیل
+ur_284  ←  ہ
+ur_285  ←  ہ سے ہاتھی
+ur_286  ←  ہ سے ہرن
+ur_287  ←  ہرن
+ur_288  ←  ہ سے ہوائی جہاز
+ur_289  ←  ہوائی جہاز
+ur_290  ←  ھ
+ur_291  ←  گھڑی میں ھ
+ur_292  ←  گھر میں ھ
+ur_293  ←  پھول میں ھ
+ur_294  ←  ء
+ur_295  ←  مائیک میں ء
+ur_296  ←  مائیک
+ur_297  ←  چائے میں ء
+ur_298  ←  چائے
+ur_299  ←  گائے میں ء
+ur_300  ←  ی
+ur_301  ←  ی سے یویو
+ur_302  ←  یویو
+ur_303  ←  ی سے یخ
+ur_304  ←  یخ
+ur_305  ←  ی سے یاقوت
+ur_306  ←  یاقوت
+ur_307  ←  ے
+ur_308  ←  کیلے میں ے
+ur_309  ←  کیلے
+ur_310  ←  انڈے میں ے
+ur_311  ←  انڈے
+ur_312  ←  تارے میں ے
+ur_313  ←  تارے
+ur_314  ←  دائرہ
+ur_315  ←  مربع
+ur_316  ←  لال
+ur_317  ←  نیلا
+ur_318  ←  سبز
+ur_319  ←  نارنجی
+ur_320  ←  جامنی
+ur_321  ←  گلابی
+ur_322  ←  کالا
+ur_323  ←  سفید
+ur_324  ←  امی
+ur_325  ←  ابو
+ur_326  ←  بہن
+ur_327  ←  بھائی
+ur_328  ←  دادی
+ur_329  ←  دادا
+ur_330  ←  سورج مکھی
+ur_331  ←  کنول
+ur_332  ←  گیندا
+ur_333  ←  ٹیولپ
+ur_334  ←  چنبیلی
+ur_335  ←  سٹرابیری
+ur_336  ←  امرود
+ur_337  ←  پپیتا
+ur_338  ←  انناس
+ur_339  ←  آڑو
+ur_340  ←  چیری
+ur_341  ←  ناشپاتی
+ur_342  ←  کھیرا
+ur_343  ←  بینگن
+ur_344  ←  پھول گوبھی
+ur_345  ←  بند گوبھی
+ur_346  ←  مٹر
+ur_347  ←  پالک
+ur_348  ←  بھنڈی
+ur_349  ←  کدو
+ur_350  ←  مولی
+ur_351  ←  شملہ مرچ
+ur_352  ←  لہسن
+ur_353  ←  کبوتر
+ur_354  ←  پرندہ
+ur_355  ←  بھیڑ
+ur_356  ←  بھینس
+ur_357  ←  گدھا
+ur_358  ←  بھیڑیا
+ur_359  ←  مگرمچھ
+ur_360  ←  سانپ
+ur_361  ←  پانڈا
+ur_362  ←  ایک
+ur_363  ←  دو
+ur_364  ←  تین
+ur_365  ←  چار
+ur_366  ←  پانچ
+ur_367  ←  چھ
+ur_368  ←  سات
+ur_369  ←  آٹھ
+ur_370  ←  نو
+ur_371  ←  دس
+ur_372  ←  گیارہ
+ur_373  ←  بارہ
+ur_374  ←  تیرہ
+ur_375  ←  چودہ
+ur_376  ←  پندرہ
+ur_377  ←  سولہ
+ur_378  ←  سترہ
+ur_379  ←  اٹھارہ
+ur_380  ←  انیس
+ur_381  ←  بیس
+ur_382  ←  بال
+ur_383  ←  سر
+ur_384  ←  کان
+ur_385  ←  منہ
+ur_386  ←  پیٹ
+ur_387  ←  بازو
+ur_388  ←  ہاتھ
+ur_389  ←  ٹانگ
+ur_390  ←  پاؤں
+ur_391  ←  کہاں ہے
+ur_392  ←  سیب کہاں ہیں

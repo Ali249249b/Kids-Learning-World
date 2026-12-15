@@ -4,14 +4,12 @@ A colorful bilingual (English and Urdu) Flutter learning app for children.
 
 ## Features
 
-- English alphabet learning
-- Urdu alphabet learning
-- Numbers in English and Urdu
-- Colors and shapes
-- Animals and birds
-- Fruits and vegetables
-- Simple, child-friendly category screens
-- Bilingual labels throughout the app
+- English letters A to Z (capital and small) with picture words, and a matching game
+- Urdu letters from آ to ے with picture words
+- Counting 1 to 20, shapes and colors
+- My World: self-introduction, family, body parts, flowers, fruits, vegetables and animals
+- Letter tracing with a finger and picture quizzes
+- Animated cartoon pictures and Urdu / English voice
 
 ## Getting Started
 
@@ -38,7 +36,9 @@ A colorful bilingual (English and Urdu) Flutter learning app for children.
 ```text
 Kids-Learning-World/
 ├── lib/
-│   └── main.dart
+│   ├── main.dart
+│   ├── data.dart
+│   └── audio_map.dart
 ├── pubspec.yaml
 └── README.md
 ```
