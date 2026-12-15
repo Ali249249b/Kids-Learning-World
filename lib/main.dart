@@ -901,13 +901,21 @@ class KidsLearningWorldApp extends StatelessWidget {
       theme: ThemeData(
         useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF0288D1),
+          seedColor: const Color(0xFF315BCE),
+          brightness: Brightness.light,
         ),
-        scaffoldBackgroundColor: const Color(0xFFE1F5FE),
+        scaffoldBackgroundColor: const Color(0xFFF5F7FC),
         appBarTheme: const AppBarTheme(
-          backgroundColor: Color(0xFF0277BD),
-          foregroundColor: Colors.white,
+          backgroundColor: Colors.white,
+          foregroundColor: Color(0xFF172B4D),
           centerTitle: true,
+          elevation: 0,
+          surfaceTintColor: Colors.transparent,
+          titleTextStyle: TextStyle(
+            color: Color(0xFF172B4D),
+            fontSize: 18,
+            fontWeight: FontWeight.w800,
+          ),
         ),
       ),
       home: const HomePage(),
@@ -1288,156 +1296,182 @@ const categories = <LearningCategory>[
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: const Color(0xFFF5F7FC),
       body: SafeArea(
         child: CustomScrollView(
           slivers: [
             SliverPadding(
-              padding: const EdgeInsets.fromLTRB(20, 18, 20, 10),
+              padding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
               sliver: SliverToBoxAdapter(
-                child: Row(
-                  children: [
-                    const CircleAvatar(
-                      radius: 25,
-                      backgroundColor: Color(0xFFFFE082),
-                      child: Text('🧒', style: TextStyle(fontSize: 27)),
-                    ),
-                    const SizedBox(width: 12),
-                    const Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Kids Learning World',
-                            style: TextStyle(
-                              fontSize: 21,
-                              fontWeight: FontWeight.w800,
-                              color: Color(0xFF01579B),
-                            ),
-                          ),
-                          Text(
-                            'Learn • Play • Grow',
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: Colors.black54,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    IconButton(
-                      onPressed: () => showAboutDialog(
-                        context: context,
-                        applicationName: 'Kids Learning World',
-                        applicationVersion: '1.0.0',
-                        children: const [
-                          Text('A fun bilingual learning app for children.'),
-                          Text('بچوں کے لیے اردو اور انگریزی کی تعلیمی ایپ۔'),
-                          CreditsButton(),
-                        ],
-                      ),
-                      icon: const Icon(Icons.info_outline),
-                    ),
-                  ],
+                child: Row(children: [
+                  Container(
+                    width: 52, height: 52,
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        colors: [Color(0xFF2368D8), Color(0xFF7048C8)],
+                        begin: Alignment.topLeft, end: Alignment.bottomRight),
+                      borderRadius: BorderRadius.circular(18),
+                      boxShadow: const [BoxShadow(color: Color(0x332368D8),
+                        blurRadius: 14, offset: Offset(0, 6))]),
+                    child: const Icon(Icons.auto_stories_rounded,
+                      color: Colors.white, size: 29)),
+                  const SizedBox(width: 13),
+                  const Expanded(child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Kids Learning World', style: TextStyle(
+                        fontSize: 19, fontWeight: FontWeight.w900,
+                        letterSpacing: -0.3, color: Color(0xFF172B4D))),
+                      SizedBox(height: 2),
+                      Text('Learn • Play • Grow', style: TextStyle(
+                        fontSize: 12, color: Color(0xFF718096),
+                        fontWeight: FontWeight.w600)),
+                    ])),
+                  IconButton.filledTonal(
+                    tooltip: 'About',
+                    style: IconButton.styleFrom(backgroundColor: Colors.white,
+                      foregroundColor: Color(0xFF315B9A)),
+                    onPressed: () => showAboutDialog(
+                      context: context, applicationName: 'Kids Learning World',
+                      applicationVersion: '1.0.0',
+                      children: const [
+                        Text('A fun bilingual learning app for children.'),
+                        Text('بچوں کے لیے اردو اور انگریزی کی تعلیمی ایپ۔'),
+                        CreditsButton(),
+                      ]),
+                    icon: const Icon(Icons.info_outline_rounded)),
+                ]),
+              ),
+            ),
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(18, 8, 18, 22),
+              sliver: SliverToBoxAdapter(
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.fromLTRB(22, 23, 22, 22),
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      colors: [Color(0xFF2468D8), Color(0xFF7048C8)],
+                      begin: Alignment.topLeft, end: Alignment.bottomRight),
+                    borderRadius: BorderRadius.circular(28),
+                    boxShadow: const [BoxShadow(color: Color(0x332B56B5),
+                      blurRadius: 20, offset: Offset(0, 9))]),
+                  child: Stack(children: [
+                    const Positioned(right: -8, top: -12,
+                      child: Icon(Icons.auto_awesome_rounded, size: 94,
+                        color: Color(0x22FFFFFF))),
+                    Column(crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 11, vertical: 6),
+                          decoration: BoxDecoration(color: Color(0x26FFFFFF),
+                            borderRadius: BorderRadius.circular(30)),
+                          child: const Text('A WORLD OF DISCOVERY  ✨',
+                            style: TextStyle(color: Colors.white, fontSize: 10,
+                              fontWeight: FontWeight.w800, letterSpacing: 1))),
+                        const SizedBox(height: 15),
+                        const Text('Hello, Little Learner!',
+                          style: TextStyle(color: Colors.white, fontSize: 24,
+                            fontWeight: FontWeight.w900)),
+                        const SizedBox(height: 6),
+                        const Text('Explore, discover and have fun every day.',
+                          style: TextStyle(color: Color(0xFFEAF1FF),
+                            fontSize: 13, height: 1.4)),
+                        const SizedBox(height: 7),
+                        const Text('آؤ! کھیل کھیل میں نئی باتیں سیکھیں۔',
+                          textDirection: TextDirection.rtl,
+                          style: TextStyle(color: Colors.white, fontSize: 18,
+                            fontWeight: FontWeight.w800)),
+                        const SizedBox(height: 17),
+                        Wrap(spacing: 8, runSpacing: 8, children: const [
+                          _WelcomePill(icon: Icons.translate_rounded,
+                            label: 'اردو + English'),
+                          _WelcomePill(icon: Icons.volume_up_rounded,
+                            label: 'Learn with audio'),
+                        ]),
+                      ]),
+                  ]),
                 ),
               ),
             ),
             SliverPadding(
-              padding: const EdgeInsets.fromLTRB(18, 10, 18, 18),
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 13),
               sliver: SliverToBoxAdapter(
-                child: Container(
-                  padding: const EdgeInsets.all(22),
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFFFF7043), Color(0xFFFFB300)],
-                    ),
-                    borderRadius: BorderRadius.circular(25),
-                  ),
-                  child: const Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '🌈 Welcome, Little Learner!',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 22,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      SizedBox(height: 8),
-                      Text(
-                        'Explore a happy world of learning.',
-                        style: TextStyle(color: Colors.white, fontSize: 15),
-                      ),
-                      SizedBox(height: 4),
-                      Text(
-                        'آؤ! کھیل کھیل میں نئی باتیں سیکھیں۔',
-                        textDirection: TextDirection.rtl,
-                        style: TextStyle(color: Colors.white, fontSize: 17),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            const SliverPadding(
-              padding: EdgeInsets.fromLTRB(20, 0, 20, 12),
-              sliver: SliverToBoxAdapter(
-                child: Text(
-                  'Choose What to Learn | سیکھنے کے لیے منتخب کریں',
-                  style: TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w800,
-                    color: Color(0xFF01579B),
-                  ),
-                ),
+                child: Row(crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    const Expanded(child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Choose your adventure', style: TextStyle(
+                          fontSize: 19, fontWeight: FontWeight.w900,
+                          color: Color(0xFF172B4D))),
+                        SizedBox(height: 3),
+                        Text('سیکھنے کے لیے ایک موضوع منتخب کریں',
+                          textDirection: TextDirection.rtl,
+                          style: TextStyle(fontSize: 13,
+                            color: Color(0xFF718096),
+                            fontWeight: FontWeight.w600)),
+                      ])),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10, vertical: 6),
+                      decoration: BoxDecoration(color: Color(0xFFE8EEFC),
+                        borderRadius: BorderRadius.circular(20)),
+                      child: Text('\${categories.length} topics',
+                        style: const TextStyle(color: Color(0xFF315B9A),
+                          fontSize: 11, fontWeight: FontWeight.w800))),
+                  ]),
               ),
             ),
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
               sliver: SliverGrid(
                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  mainAxisSpacing: 13,
-                  crossAxisSpacing: 13,
-                  childAspectRatio: 1.12,
-                ),
-                delegate: SliverChildBuilderDelegate(
-                  (context, index) {
-                    final category = categories[index];
-                    return CategoryCard(
-                      category: category,
-                      onTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => CategoryPage(category: category),
-                        ),
-                      ),
-                    );
-                  },
-                  childCount: categories.length,
-                ),
+                  crossAxisCount: 2, mainAxisSpacing: 13,
+                  crossAxisSpacing: 13, childAspectRatio: 1.08),
+                delegate: SliverChildBuilderDelegate((context, index) {
+                  final category = categories[index];
+                  return CategoryCard(category: category, onTap: () =>
+                    Navigator.push(context, MaterialPageRoute(
+                      builder: (_) => CategoryPage(category: category))));
+                }, childCount: categories.length),
               ),
             ),
-            const SliverToBoxAdapter(
-              child: Padding(
-                padding: EdgeInsets.only(bottom: 22),
-                child: Center(
-                  child: Text(
-                    'Made for curious little minds 💜',
-                    style: TextStyle(color: Colors.black54, fontSize: 12),
-                  ),
-                ),
-              ),
+            const SliverToBoxAdapter(child: Padding(
+              padding: EdgeInsets.only(bottom: 24, top: 2),
+              child: Center(child: Text(
+                'Made with love for curious little minds 💜',
+                style: TextStyle(color: Color(0xFF8995A8), fontSize: 11,
+                  fontWeight: FontWeight.w600)))),
             ),
           ],
         ),
       ),
     );
   }
+}
+
+class _WelcomePill extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  const _WelcomePill({required this.icon, required this.label});
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+    decoration: BoxDecoration(color: const Color(0x26FFFFFF),
+      borderRadius: BorderRadius.circular(30),
+      border: Border.all(color: const Color(0x33FFFFFF))),
+    child: Row(mainAxisSize: MainAxisSize.min, children: [
+      Icon(icon, size: 14, color: Colors.white),
+      const SizedBox(width: 5),
+      Text(label, style: const TextStyle(color: Colors.white, fontSize: 11,
+        fontWeight: FontWeight.w700)),
+    ]),
+  );
 }
 
 Widget categoryPicture(LearningCategory category) {
@@ -1474,50 +1508,42 @@ Widget categoryPicture(LearningCategory category) {
 class CategoryCard extends StatelessWidget {
   final LearningCategory category;
   final VoidCallback onTap;
-
-  const CategoryCard({
-    super.key,
-    required this.category,
-    required this.onTap,
-  });
-
+  const CategoryCard({super.key, required this.category, required this.onTap});
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: category.color,
-      borderRadius: BorderRadius.circular(22),
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(23),
       child: InkWell(
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(23),
         onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(13),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
+        child: Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(23),
+            border: Border.all(color: const Color(0xFFE8EDF5)),
+            boxShadow: const [BoxShadow(color: Color(0x0D1D3557),
+              blurRadius: 12, offset: Offset(0, 4))]),
+          child: Column(mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Expanded(child: Center(child: categoryPicture(category))),
-              const SizedBox(height: 6),
-              Text(
-                category.english,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 14,
-                  color: Color(0xFF01579B),
-                ),
-              ),
-              const SizedBox(height: 3),
-              Text(
-                category.urdu,
-                textAlign: TextAlign.center,
-                textDirection: TextDirection.rtl,
-                style: const TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w900,
-                  color: Colors.black87,
-                ),
-              ),
-            ],
-          ),
+              Expanded(child: Center(child: Container(
+                width: 76, height: 76, padding: const EdgeInsets.all(5),
+                decoration: BoxDecoration(
+                  color: category.color.withOpacity(0.48),
+                  borderRadius: BorderRadius.circular(22)),
+                child: categoryPicture(category)))),
+              const SizedBox(height: 9),
+              Text(category.english, textAlign: TextAlign.center,
+                maxLines: 2, overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontWeight: FontWeight.w800,
+                  fontSize: 13, height: 1.15, color: Color(0xFF243B5A))),
+              const SizedBox(height: 4),
+              Text(category.urdu, textAlign: TextAlign.center,
+                textDirection: TextDirection.rtl, maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 16,
+                  fontWeight: FontWeight.w900, color: Color(0xFF315B9A))),
+            ]),
         ),
       ),
     );
