@@ -6,6 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_tts/flutter_tts.dart';
 
+import 'urdu_piper_voice.dart';
+
 void main() {
   runApp(const KidsLearningWorldApp());
 }
@@ -36,6 +38,16 @@ Future<void> _sayOne(String word, String language) async {
       }
       await _playAsset('audio/$name.$ext');
       return;
+    }
+  }
+  if (language.toLowerCase().startsWith('ur')) {
+    try {
+      if (await UrduPiperVoice.isInstalled) {
+        await UrduPiperVoice.speak(word);
+        return;
+      }
+    } catch (_) {
+      // Keep the phone's built-in Urdu TTS as a safe fallback.
     }
   }
   await _tts.awaitSpeakCompletion(true);
@@ -1286,6 +1298,67 @@ const categories = <LearningCategory>[
   ),
 ];
 
+Future<void> _showUrduVoiceDialog(BuildContext context) async {
+  var installed = await UrduPiperVoice.isInstalled;
+  var downloading = false;
+  var progress = 0.0;
+  String? error;
+  if (!context.mounted) return;
+  await showDialog<void>(
+    context: context,
+    builder: (dialogContext) => StatefulBuilder(
+      builder: (dialogContext, setDialogState) => AlertDialog(
+        title: const Text('اردو خاتون کی آواز'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text(
+              'Aegis پاکستانی اردو کی آف لائن خاتون آواز ہے۔ پہلی بار تقریباً 64 MB ڈاؤن لوڈ ہوگا۔',
+              textDirection: TextDirection.rtl,
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 14),
+            if (downloading) LinearProgressIndicator(value: progress > 0 ? progress : null),
+            if (downloading) Text('${(progress * 100).toStringAsFixed(0)}%'),
+            if (installed) const Text('آواز انسٹال ہے۔'),
+            if (error != null) Text(error!, style: const TextStyle(color: Colors.red)),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: downloading ? null : () => Navigator.pop(dialogContext),
+            child: const Text('بند کریں'),
+          ),
+          TextButton(
+            onPressed: downloading ? null : () async {
+              try {
+                await UrduPiperVoice.speak('السلام علیکم، خوش آمدید۔');
+              } catch (e) {
+                setDialogState(() => error = 'آواز چل نہیں سکی: $e');
+              }
+            },
+            child: const Text('آواز آزمائیں'),
+          ),
+          FilledButton(
+            onPressed: downloading || installed ? null : () async {
+              setDialogState(() { downloading = true; error = null; progress = 0; });
+              try {
+                await UrduPiperVoice.install(onProgress: (received, total) {
+                  if (total > 0) setDialogState(() => progress = received / total);
+                });
+                setDialogState(() { installed = true; downloading = false; });
+              } catch (e) {
+                setDialogState(() { downloading = false; error = 'ڈاؤن لوڈ مکمل نہیں ہوا۔ انٹرنیٹ چیک کرکے دوبارہ کوشش کریں۔'; });
+              }
+            },
+            child: Text(installed ? 'انسٹال ہو گئی' : 'آواز ڈاؤن لوڈ کریں'),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
 
@@ -1327,6 +1400,11 @@ class HomePage extends StatelessWidget {
                           ),
                         ],
                       ),
+                    ),
+                    IconButton(
+                      tooltip: 'اردو خاتون کی آواز',
+                      onPressed: () => _showUrduVoiceDialog(context),
+                      icon: const Icon(Icons.record_voice_over),
                     ),
                     IconButton(
                       onPressed: () => showAboutDialog(
