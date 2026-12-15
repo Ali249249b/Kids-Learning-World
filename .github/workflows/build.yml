@@ -66,7 +66,7 @@ jobs:
       - name: Build APK
         env:
           ANDROID_USER_HOME: /home/runner/.android
-        run: flutter build apk --release --build-number=${{ github.run_number }}
+        run: flutter build apk --release --target-platform android-arm64 --build-number=${{ github.run_number }}
 
       - name: Check APK signature
         run: |
