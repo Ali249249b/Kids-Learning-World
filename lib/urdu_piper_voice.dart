@@ -10,8 +10,14 @@ class UrduPiperVoice {
 
   static const String modelFile = 'ur_PK-aegis_female-medium.onnx';
   static const String configFile = '$modelFile.json';
-  static const String _baseUrl =
-      'https://huggingface.co/mahwizzzz/piper-voice-ur-aegis-female/resolve/main';
+
+  // Hugging Face is the canonical source. The second endpoint is a community
+  // mirror for public files only; it is used only when the official host fails.
+  static const List<String> _downloadBases = [
+    'https://huggingface.co/mahwizzzz/piper-voice-ur-aegis-female/resolve/main',
+    'https://hf-mirror.com/mahwizzzz/piper-voice-ur-aegis-female/resolve/main',
+  ];
+
   static const Duration _connectionTimeout = Duration(seconds: 30);
   static const Duration _requestTimeout = Duration(minutes: 2);
   static const Duration _downloadIdleTimeout = Duration(minutes: 8);
@@ -23,7 +29,6 @@ class UrduPiperVoice {
     final model = File('${dir.path}/$modelFile');
     final config = File('${dir.path}/$configFile');
     if (!await model.exists() || !await config.exists()) return false;
-    // A valid model is tens of megabytes; reject partial/empty downloads.
     return await model.length() > 1024 * 1024 &&
         await config.length() > 100;
   }
@@ -34,15 +39,13 @@ class UrduPiperVoice {
     final dir = await getApplicationSupportDirectory();
     await dir.create(recursive: true);
 
-    // Download the small config first, then the large model. Each file is
-    // written to a temporary path and replaces the old file only when valid.
     await _download(
-      Uri.parse('$_baseUrl/$configFile'),
+      configFile,
       File('${dir.path}/$configFile'),
       minimumBytes: 100,
     );
     await _download(
-      Uri.parse('$_baseUrl/$modelFile'),
+      modelFile,
       File('${dir.path}/$modelFile'),
       minimumBytes: 1024 * 1024,
       onProgress: onProgress,
@@ -56,73 +59,85 @@ class UrduPiperVoice {
   }
 
   static Future<void> _download(
-    Uri url,
+    String fileName,
     File destination, {
     int minimumBytes = 1,
     void Function(int received, int total)? onProgress,
   }) async {
-    final client = HttpClient()
-      ..connectionTimeout = _connectionTimeout
-      ..idleTimeout = const Duration(seconds: 60);
-    final temp = File('${destination.path}.part');
+    Object? lastError;
 
-    try {
-      if (await temp.exists()) await temp.delete();
+    for (final base in _downloadBases) {
+      final url = Uri.parse('$base/$fileName');
+      final client = HttpClient()
+        ..connectionTimeout = _connectionTimeout
+        ..idleTimeout = const Duration(seconds: 60);
+      final temp = File('${destination.path}.part');
 
-      final request = await client.getUrl(url).timeout(_requestTimeout);
-      request.followRedirects = true;
-      request.maxRedirects = 8;
-
-      final response = await request.close().timeout(_requestTimeout);
-      if (response.statusCode != HttpStatus.ok) {
-        throw HttpException(
-          'Voice server returned HTTP ${response.statusCode}',
-          uri: url,
-        );
-      }
-
-      final total = response.contentLength;
-      var received = 0;
-      final sink = temp.openWrite();
       try {
-        await for (final chunk in response.timeout(_downloadIdleTimeout)) {
-          sink.add(chunk);
-          received += chunk.length;
-          onProgress?.call(received, total);
+        if (await temp.exists()) await temp.delete();
+
+        final request = await client.getUrl(url).timeout(_requestTimeout);
+        request.followRedirects = true;
+        request.maxRedirects = 8;
+
+        final response = await request.close().timeout(_requestTimeout);
+        if (response.statusCode != HttpStatus.ok) {
+          throw HttpException(
+            'Voice server returned HTTP ${response.statusCode}',
+            uri: url,
+          );
         }
-        await sink.flush();
+
+        final total = response.contentLength;
+        var received = 0;
+        final sink = temp.openWrite();
+        try {
+          await for (final chunk in response.timeout(_downloadIdleTimeout)) {
+            sink.add(chunk);
+            received += chunk.length;
+            onProgress?.call(received, total);
+          }
+          await sink.flush();
+        } finally {
+          await sink.close();
+        }
+
+        if (received < minimumBytes) {
+          throw HttpException(
+            'Voice file is too small: $received bytes.',
+            uri: url,
+          );
+        }
+        if (total > 0 && received != total) {
+          throw HttpException(
+            'Incomplete voice download: received $received of $total bytes.',
+            uri: url,
+          );
+        }
+
+        if (await destination.exists()) await destination.delete();
+        await temp.rename(destination.path);
+        return;
+      } on SocketException catch (e) {
+        lastError = e;
+        if (await temp.exists()) await temp.delete();
+        // Try the next source: DNS failure on the official domain should not
+        // prevent the user from installing this public, MIT-licensed model.
+      } on HttpException catch (e) {
+        lastError = e;
+        if (await temp.exists()) await temp.delete();
+      } on TimeoutException catch (e) {
+        lastError = e;
+        if (await temp.exists()) await temp.delete();
       } finally {
-        await sink.close();
+        client.close(force: true);
       }
-
-      if (received < minimumBytes) {
-        throw HttpException(
-          'Voice file is too small: $received bytes.',
-          uri: url,
-        );
-      }
-      if (total > 0 && received != total) {
-        throw HttpException(
-          'Incomplete voice download: received $received of $total bytes.',
-          uri: url,
-        );
-      }
-
-      // Keep any previously valid file until the replacement is complete.
-      if (await destination.exists()) await destination.delete();
-      await temp.rename(destination.path);
-    } on SocketException {
-      if (await temp.exists()) await temp.delete();
-      rethrow;
-    } on HttpException {
-      if (await temp.exists()) await temp.delete();
-      rethrow;
-    } on Exception {
-      if (await temp.exists()) await temp.delete();
-      rethrow;
-    } finally {
-      client.close(force: true);
     }
+
+    throw HttpException(
+      'Could not download $fileName from the official Hugging Face host or '
+      'the public mirror. Last error: $lastError',
+    );
   }
 
   static Future<void> speak(String text) async {
