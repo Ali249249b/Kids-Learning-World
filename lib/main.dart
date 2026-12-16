@@ -1380,7 +1380,7 @@ Future<void> _showUrduVoiceDialog(BuildContext context) async {
                 });
                 setDialogState(() { installed = true; downloading = false; });
               } catch (e) {
-                setDialogState(() { downloading = false; error = 'ڈاؤن لوڈ مکمل نہیں ہوا۔ انٹرنیٹ چیک کرکے دوبارہ کوشش کریں۔'; });
+                setDialogState(() { downloading = false; error = 'ڈاؤن لوڈ مکمل نہیں ہوا۔ انٹرنیٹ چیک کرکے دوبارہ کوشش کریں۔\\nتفصیل: $e'; });
               }
             },
             child: Text(installed ? 'انسٹال ہو گئی' : 'آواز ڈاؤن لوڈ کریں'),
