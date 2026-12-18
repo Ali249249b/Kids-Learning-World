@@ -8,6 +8,7 @@ import '../screens/trace_page.dart';
 import '../services/audio_service.dart';
 import '../services/progress.dart';
 import '../theme/app_theme.dart';
+import 'animated_picture.dart';
 import 'app_dialog.dart';
 import 'quiz_dialog.dart';
 import 'word_picture.dart';
@@ -162,7 +163,8 @@ class _LetterBoxState extends State<LetterBox> {
     final item = widget.words[index];
     return AppDialog(
       children: [
-        GestureDetector(
+        AnimatedPicture(
+          child: GestureDetector(
           onTap: next,
           child: AspectRatio(
             aspectRatio: 1,
@@ -179,6 +181,7 @@ class _LetterBoxState extends State<LetterBox> {
               ),
             ),
           ),
+        ),
         ),
         const SizedBox(height: 10),
         if (item.english.isNotEmpty)

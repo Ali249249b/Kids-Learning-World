@@ -4,6 +4,7 @@ import '../models/learning_item.dart';
 import '../services/audio_service.dart';
 import '../services/progress.dart';
 import '../theme/app_theme.dart';
+import 'animated_picture.dart';
 import 'app_dialog.dart';
 import 'quiz_dialog.dart';
 import 'word_picture.dart';
@@ -45,7 +46,8 @@ class _WordBoxState extends State<WordBox> {
     final item = widget.item;
     return AppDialog(
       children: [
-        AspectRatio(
+        AnimatedPicture(
+          child: AspectRatio(
           aspectRatio: 1,
           child: ClipRRect(
             borderRadius: BorderRadius.circular(AppStyle.radiusPicture),
@@ -60,6 +62,7 @@ class _WordBoxState extends State<WordBox> {
               ),
             ),
           ),
+        ),
         ),
         const SizedBox(height: 10),
         if (item.photos > 1)
