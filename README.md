@@ -38,9 +38,18 @@ A colorful bilingual (English and Urdu) Flutter learning app for children.
 ```text
 Kids-Learning-World/
 ├── lib/
-│   └── main.dart
-├── pubspec.yaml
-└── README.md
+│   ├── main.dart            # app start
+│   ├── app.dart             # MaterialApp
+│   ├── app_info.dart        # name and version
+│   ├── data/                # topics, words and the audio file map
+│   ├── models/              # LearningItem, LearningCategory
+│   ├── services/            # audio (recordings + phone voice), progress
+│   ├── theme/               # colors, spacing, theme
+│   ├── screens/             # home, topic, tracing and credits pages
+│   └── widgets/             # cards, dialogs, quiz, pictures, animations
+├── assets/                  # images and audio
+├── tools/make_audio.py      # creates the voice files at build time
+└── pubspec.yaml
 ```
 
 ## Language

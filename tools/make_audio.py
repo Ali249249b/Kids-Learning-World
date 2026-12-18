@@ -1,5 +1,5 @@
 # Runs during the GitHub build: makes an MP3 for every entry in the
-# audioFiles map of lib/main.dart and saves it in assets/audio.
+# audioFiles map of lib/data/audio_files.dart and saves it in assets/audio.
 import asyncio
 import os
 import re
@@ -27,7 +27,7 @@ def spoken(lang, word):
 
 
 def entries():
-    source = open('lib/main.dart', encoding='utf-8').read()
+    source = open('lib/data/audio_files.dart', encoding='utf-8').read()
     block = source.split('const audioFiles = <String, String>{')[1].split('};')[0]
     return re.findall(r"'(en|ur):([^']+)': '(\w+)',", block)
 
@@ -67,7 +67,7 @@ async def make(lang, word, name):
 async def main():
     items = entries()
     if not items:
-        sys.exit('audioFiles map not found in lib/main.dart')
+        sys.exit('audioFiles map not found in lib/data/audio_files.dart')
     os.makedirs('assets/audio', exist_ok=True)
     for item in items:
         await make(*item)
